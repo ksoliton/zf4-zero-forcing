@@ -13,7 +13,7 @@
 
 ## 主要结论
 
-设 $G$ 为 $n$ 阶有限简单图，$H = \overline{G}$ 为其补图，$Z_G(x) = \sum_{j=0}^{n} c_j(G) x^{n-j}$ 为 $G$ 的标准零强制多项式（$c_j$ 按成功的 $j$ 元初始白点集计数）。Kishore（2026）证明了 $\Delta(H) \le 3$ 时 $Z_G(x)$ 必单峰，因此 $\Delta(H) = 4$ 是单峰性首次失效的精确临界补图最大度。
+设 $G$ 为 $n$ 阶有限简单图，$H = \overline{G}$ 为其补图，$Z_G(x) = \sum_{j=0}^{n} c_j(G) x^{n-j}$ 为 $G$ 的标准零强制多项式（$c_j$ 按成功的 $j$ 元初始白点集计数）。Kishore（2026）证明，当 $\Delta(H) \le 3$ 时，$Z_G(x)$ 必为单峰多项式。[已有构造](audit/literature.md)给出了 $\Delta(H) = 4$ 时的非单峰反例。因此，补图最大度至少为 4 时，才可能出现反例。
 
 记 $f(4)$ 为满足 $\Delta(\overline{G}) = 4$ 且 $Z_G(x)$ 不单峰的最小顶点数，定义最大谷深 $M(n) = \max_{\Delta(H) = 4} \min\{c_2 - c_3,\, c_4 - c_3\}$。本项目得到：
 
@@ -36,16 +36,20 @@ $$
 
 ---
 
-## 验证层级与透明声明
+## 验证方法
 
-| 结论 / 模块 | 验证方式 | 入口文件 |
+| 结论 | 验证方式 | 入口文件 |
 |---|---|---|
 | **$f(4) \le 45$ 与精确多项式 $Z_{G_{45}}(x)$** | **Lean 4.37.1 内核形式化证明**（零第三方库、零 `sorry`、禁用 `native_decide`，仅依赖标准公理 `[propext, Classical.choice, Quot.sound]`）+ 手算证明 + Python 逐集正向染色 | [`lean/ZF4/Witness45.lean`](lean/ZF4/Witness45.lean) |
 | **结构归约与组合不等式**（$c_5 \le c_4$、谷底充要条件、最优填充界、点对图界、圈秩三角形界） | 完整人工可读证明 | [`paper/paper_zh.md`](paper/paper_zh.md) |
 | **$f(4) \ge 45$（从而 $f(4) = 45$）** | **两条独立可复现 C++20/Python 路线**（路线一：圈秩 DP + $k \le 13$ 扫描；路线二：点对图实现，完全免去 $k=13$ 扫描） | `python reproduce.py --minimum` / `python reproduce.py --cross` |
 | **$8 \le n \le 51$ 逐阶极值与 112 类分类** | C++20/Python 穷举 + 二分/非二分交叉验证 + 多分量支配 DP | `python reproduce.py --cross` |
 
-> **透明说明：** 本项目由 **Yuuki（`ksoliton`）** 在 AI 辅助推导、编程与交叉审计下完成。其中上界 $f(4) \le 45$ 已通过 Lean 4 内核严格形式化检验；下界 $f(4) \ge 45$ 及分类由可一键复现的 C++20/Python 计算证明给出，尚未全量形式化，也未经期刊同行评议。文献查新与方法归属详见 [audit/literature.md](audit/literature.md)，不作超出查新记录之外的学术优先权声明。
+> **研究透明度声明**
+>
+> Yuuki（`ksoliton`）在完成本研究时，使用 AI 工具辅助数学推导、程序实现与交叉验证。
+>
+> Lean 4 内核已验证上界 $f(4) \le 45$ 的形式化证明。下界 $f(4) \ge 45$ 和最小反例的分类结果均由可复现的计算机辅助证明给出（C++20 和 Python），尚未完全形式化。本研究尚未经同行评议。相关文献、方法来源及查新记录见[文献审计报告](audit/literature.md)。
 
 ---
 
@@ -69,7 +73,7 @@ python search/witness.py      # 从空白集逆向生成全部成功白集
 python audit/check45.py       # 对全部 C(45, j)（j <= 5）白集逐个正向染色
 ```
 
-### 3. 一键重算 $f(4) = 45$、逐阶极值与全部 112 个最小反例
+### 3. 重算 $f(4) = 45$、逐阶极值与全部 112 个最小反例
 
 需要 Python 3.10+（仅用标准库）及支持 C++20 的编译器（`g++`、`clang++` 或 MSVC）：
 
