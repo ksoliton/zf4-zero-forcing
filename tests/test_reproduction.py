@@ -138,6 +138,58 @@ class TestReproducibility(unittest.TestCase):
                 norm = posixpath.normpath(posixpath.join(rel_parent, target_rel))
                 self.assertTrue((ROOT / norm).exists(), f"Broken link in {md.relative_to(ROOT)}: {dest} -> {norm}")
 
+    def test_markdown_inline_math_gfm_compatible(self):
+        md_files = [
+            ROOT / "README.md",
+            ROOT / "README_zh.md",
+            ROOT / "REPORT.md",
+            ROOT / "REPRODUCIBILITY.md",
+            ROOT / "paper" / "paper_en.md",
+            ROOT / "paper" / "paper_zh.md",
+            ROOT / "audit" / "README.md",
+            ROOT / "audit" / "literature.md",
+            ROOT / "audit" / "bipartite.md",
+            ROOT / "components" / "README.md",
+            ROOT / "components" / "TREE.md",
+            ROOT / "proof" / "bounds" / "README.md",
+            ROOT / "search" / "CLASSES.md",
+        ]
+        inline_math_re = re.compile(r"(?<!\$)\$(?!\$)([^\$\n]+?)(?<!\$)\$(?!\$)")
+        for md in md_files:
+            if not md.is_file():
+                continue
+            in_code = False
+            for lineno, line in enumerate(md.read_text(encoding="utf-8").splitlines(), 1):
+                sline = line.strip()
+                if sline.startswith("```") or sline.startswith("~~~"):
+                    in_code = not in_code
+                    continue
+                if in_code or sline.startswith("$$"):
+                    continue
+                clean = re.sub(r"`[^`]*`", lambda m: " " * len(m.group(0)), line)
+                is_table = sline.startswith("|") and sline.endswith("|")
+                for m in inline_math_re.finditer(clean):
+                    inner = m.group(1)
+                    prev = clean[m.start() - 1] if m.start() > 0 else " "
+                    nxt = clean[m.end()] if m.end() < len(clean) else " "
+                    self.assertFalse(
+                        ord(prev) >= 128,
+                        f"Non-ASCII char before opening $ in {md.relative_to(ROOT)}:{lineno}: {prev}{m.group(0)}",
+                    )
+                    self.assertFalse(
+                        inner.startswith(" ") or inner.endswith(" "),
+                        f"Space inside $ delimiters in {md.relative_to(ROOT)}:{lineno}: {m.group(0)}",
+                    )
+                    self.assertFalse(
+                        nxt.isdigit(),
+                        f"Digit immediately after closing $ in {md.relative_to(ROOT)}:{lineno}: {m.group(0)}{nxt}",
+                    )
+                    if is_table:
+                        self.assertIsNone(
+                            re.search(r"(?<!\\)\|", inner),
+                            f"Unescaped pipe inside table math in {md.relative_to(ROOT)}:{lineno}: {m.group(0)}",
+                        )
+
 
 if __name__ == "__main__":
     unittest.main()

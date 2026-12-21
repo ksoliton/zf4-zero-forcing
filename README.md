@@ -58,7 +58,7 @@ All computations run offline with no third-party Python packages and no Mathlib 
 | Command | Scope verified | Approximate runtime | Expected terminal line |
 |---|---|---:|---|
 | `cd lean && lake build` | Lean 4 proof of $f(4) \le 45$, exact $Z_{G_{45}}(x)$, and axiom printout | ~7 s | `Build completed successfully (11 jobs).` |
-| `python -m unittest discover -s tests` | Independent witness, small-graph ($n \le 7$), $112$-class, link, and failure-path tests | ~3 s | `OK` (`Ran 18 tests`) |
+| `python -m unittest discover -s tests` | Independent witness, small-graph ($n \le 7$), $112$-class, link, and failure-path tests | ~3 s | `OK` (`Ran 19 tests`) |
 | `python search/witness.py` | Backward zero forcing on $H^{(m)}$ ($n = 11..51$) and $C_8^2$ witness ($n = 48..52$) | ~2 s | `51 [1, 51, 1262, 1118, 1139, 362] 21` |
 | `python audit/check45.py` | Literal forward forcing over all $\binom{45}{j}$ white sets ($j \le 5$) | ~12 s | `counts [1, 45, 979, 974, 989, 314]` |
 | `python reproduce.py --minimum` | Route 2 proof of $f(4) = 45$ from scratch ($k \le 12$ + pair-graph route) | ~2.5 min | `Verified f(4)=45.` |

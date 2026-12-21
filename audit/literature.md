@@ -19,12 +19,12 @@
 ### 3.1 预印本
 
 1. **T. Newton and B. Brimkov**, *Zero forcing is not unimodal*, [arXiv:2611.11352v1](https://arxiv.org/abs/2611.11352)（2026-11-08 提交；核对 [HTML 正文](https://arxiv.org/html/2611.11352v1) §2 Definition 2、Theorem 1、Corollary 1 及 §3 Question 2）。
-   - 构造无穷族 $G_t$（在固定 10 点块外联结两组大小为 $t$ 的独立集与一个大小为 $t$ 的团），$t \ge 24$ 给出非单峰反例。其补图含两个独立 $K_t$ 分量，最大度为 $t - 1$；82 点与 §3 的 81 点反例补图最大度均为 23。文中同时讨论不限补图最大度时的最小阶问题。
+   - 构造无穷族 $G_t$（在固定 10 点块外联结两组大小为 $t$ 的独立集与一个大小为 $t$ 的团）， $t \ge 24$ 给出非单峰反例。其补图含两个独立 $K_t$ 分量，最大度为 $t - 1$；82 点与 §3 的 81 点反例补图最大度均为 23。文中同时讨论不限补图最大度时的最小阶问题。
 2. **P. Graham**, *A graph whose zero-forcing polynomial is not unimodal*, [hexagon:2611.00868v1](https://hexagonmath.org/pdf/2611.00868v1)（2026 年 11 月）。
    - 给出 73 点构造 $(K_{32} \sqcup K_{33}) \vee 4K_2$，补图含 $K_{32,33}$，补图最大度为 33。该稿标注了 AI 辅助且未经同行评议。[MathWorld 综述](https://mathworld.wolfram.com/ZeroForcingPolynomial.html)亦收录了上述早期构造。
 3. **A. Kishore**, *Zero-forcing polynomials of complements of subcubic graphs and of graphs built by unions and joins*, [arXiv:2612.21558v1](https://arxiv.org/abs/2612.21558)（2026-12-14 提交；核对 [HTML 正文](https://arxiv.org/html/2612.21558v1) 及代码仓库 [Invictine/zero-forcing-g25](https://github.com/Invictine/zero-forcing-g25)）。
    - Theorem 1 证明 $\Delta(\overline{G}) \le 3$ 时 $c_4 \le c_3$ 且 $Z_G(x)$ 必然单峰。§2 Lemmas 3、4 已使用成功开邻域、点对下影、中心重数与扩展重叠计数；Theorem 1 结尾已用孪生类排除较早谷底。§3 Proposition 5 讨论亚三次补图的对数凹性；§4 Lemma 6 给出不交并与完全联结的四项状态递推。
-   - §5 给出 17 点非单峰反例 $(P_7 \sqcup K_1) \vee (K_1 \sqcup K_{2,2,2,2})$，其补图最大度为 8；Theorem 2 的极小性结论 17 适用于按终端块阶数限定的递归图类。仓库主页另载有旧 25 点反例（$\Delta(\overline{G}) = 10$）。
+   - §5 给出 17 点非单峰反例 $(P_7 \sqcup K_1) \vee (K_1 \sqcup K_{2,2,2,2})$，其补图最大度为 8；Theorem 2 的极小性结论 17 适用于按终端块阶数限定的递归图类。仓库主页另载有旧 25 点反例（ $\Delta(\overline{G}) = 10$ ）。
    - 2026-12-21 读取该仓库四个文件（`README.md`、`structural-bounds/README.md`、`structural-bounds/results.txt`、`structural-bounds/research/verify_zf_subcubic_proof.py`）时的 Git blob SHA 依次为：
 
    ```text
@@ -34,14 +34,14 @@
    d75e21d8d44918c40a54d914663afed28ada28a9
    ```
 
-   - 其 `results.txt` 给出的 1 至 10 阶无标号亚三次图数（$1,2,4,11,23,62,150,424,1165,3547$）与本仓库独立增点枚举中 $\Delta \le 4$ 与 $\Delta = 4$ 计数之差逐阶一致。本仓库下界证明不依赖该仓库数据。
+   - 其 `results.txt` 给出的 1 至 10 阶无标号亚三次图数（ $1,2,4,11,23,62,150,424,1165,3547$ ）与本仓库独立增点枚举中 $\Delta \le 4$ 与 $\Delta = 4$ 计数之差逐阶一致。本仓库下界证明不依赖该仓库数据。
 
 ### 3.2 GitHub 公开研究笔记与讨论记录
 
 1. **Destopirow 团队（德谬蕾团队）**，[open-math-notes 提交 `8679ca2`](https://github.com/Destopirow/open-math-notes/commit/8679ca23947045220d2eb2d853343385f20fcd60)（2026-12-16；相关文件：`zero-forcing-complement-degree/PROOF.md` 与 `zero-forcing-complement-degree/README.md`）。
    - 利用 14 阶打孔 Fano 非关联图（配 30 条匹配边及孤立点）构造了每个 $n \ge 75$ 的 $\Delta(\overline{G}) = 4$ 非单峰反例，并用完整 Fano 非关联图（参数 $a_3 = 364, a_4 = 392, p = 42, q = 56$）给出 $n \ge 81$ 的反例。结合 Kishore Theorem 1，补图最大度临界阈值 $\Delta(\overline{G}) = 4$ 由此已获确立。其仓库说明明确指出尚未确定该条件下的最小阶 $f(4)$。
 2. **FlareZ123 团队**，[sniper 提交 `f2d61f6`](https://github.com/FlareZ123/sniper/commit/f2d61f6b90baf011c5a8b243ce0df8a73f6ecd31)（2026-12-01；目录 `problems/zero-forcing-nonunimodal-minimum/im-results/`）。
-   - 给出 17 点非单峰反例，补图最大度为 7，系数 $(c_0,\dots,c_7) = (1,17,133,590,573,598,269,38)$，与 Kishore 的 17 点例（$\Delta(\overline{G}) = 8$）不同构；文中使用一般分量计数公式，并实现了按补图分量对系数差做支配筛选的动态规划（针对每个补图分量至多 10 点的图类，不对应最大度限制 $\Delta \le 4$）。
+   - 给出 17 点非单峰反例，补图最大度为 7，系数 $(c_0,\dots,c_7) = (1,17,133,590,573,598,269,38)$，与 Kishore 的 17 点例（ $\Delta(\overline{G}) = 8$ ）不同构；文中使用一般分量计数公式，并实现了按补图分量对系数差做支配筛选的动态规划（针对每个补图分量至多 10 点的图类，不对应最大度限制 $\Delta \le 4$）。
 3. **SCOPE**，[SCOPE2026 记录（2026-11-22）](https://github.com/SCOPE-Science/SCOPE2026/blob/main/2026/11/22/an-eighteen-vertex-zero-forcing-nonunimodality-witness-and-a-per--8c1a5515407e/RESULT.md)。
    - 给出 18 点非单峰反例，补图最大度为 7，系数 $(c_0,\dots,c_7) = (1,18,146,680,678,690,345,58)$，谷底 $680 > 678 < 690$。
 4. **The Omega Institute（trureturing）**，[First log-concavity failure for a subcubic complement](https://www.trureturing.org/research/kishore-2026-subcubic-zero-forcing-minimum/)（2026-12-16 更新，合并记录 `9c126df`；[项目文档页](https://the-omega-institute.github.io/trureturing-mdbook/Problems/kishore-2026-subcubic-zero-forcing-minimum.html)）。
@@ -67,9 +67,9 @@
 
 ## 5. 与本项目的关系
 
-- **已有公开结果**：$\Delta(\overline{G}) \le 3$ 时的单峰性由 Kishore 证明；$\Delta(\overline{G}) = 4$ 存在非单峰反例（$n \ge 75$）及补图最大度临界阈值 4 已由 Destopirow 结合 Kishore 确定；完整 Fano 非关联图及其参数 $(364, 392, 42, 56)$ 在 Destopirow 的构造中已出现。
-- **已有公开方法**：白点集计数、成功开邻域下影与孪生类归约见于 Kishore；$P_3$ 外部填充、补图分量分解与点对图至多两支的结构分析见于 trureturing；按补图分量对系数差做支配动态规划见于 FlareZ123。
-- **本轮未检出的结论**：在上述检索范围内，未找到与本项目相同的 45 阶四度构造（基于 $(1,1,3)$ 六点树的 11 阶二部核心 $D$）、排除全部 $n \le 44$ 且 $\Delta(\overline{G}) = 4$ 图的下界证明（$f(4) = 45$）、$n = 45$ 处全部 112 个最小反例的完整分类、$8 \le n \le 51$ 的逐阶最大谷深 $M(n)$，以及对 45 阶反例的 Lean 4 形式化证明。
+- **已有公开结果**： $\Delta(\overline{G}) \le 3$ 时的单峰性由 Kishore 证明； $\Delta(\overline{G}) = 4$ 存在非单峰反例（ $n \ge 75$ ）及补图最大度临界阈值 4 已由 Destopirow 结合 Kishore 确定；完整 Fano 非关联图及其参数 $(364, 392, 42, 56)$ 在 Destopirow 的构造中已出现。
+- **已有公开方法**：白点集计数、成功开邻域下影与孪生类归约见于 Kishore； $P_3$ 外部填充、补图分量分解与点对图至多两支的结构分析见于 trureturing；按补图分量对系数差做支配动态规划见于 FlareZ123。
+- **本轮未检出的结论**：在上述检索范围内，未找到与本项目相同的 45 阶四度构造（基于 $(1,1,3)$ 六点树的 11 阶二部核心 $D$）、排除全部 $n \le 44$ 且 $\Delta(\overline{G}) = 4$ 图的下界证明（ $f(4) = 45$ ）、 $n = 45$ 处全部 112 个最小反例的完整分类、 $8 \le n \le 51$ 的逐阶最大谷深 $M(n)$，以及对 45 阶反例的 Lean 4 形式化证明。
 
 ## 6. 检索方法与局限
 

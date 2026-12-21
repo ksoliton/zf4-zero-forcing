@@ -63,7 +63,7 @@ python -m unittest discover -s tests -v
 ```
 
 - **Time:** ~3 seconds (also tested with `python -O -m unittest discover -s tests -v`).
-- **Success criteria:** Exit code `0`, `Ran 18 tests ... OK`.
+- **Success criteria:** Exit code `0`, `Ran 19 tests ... OK`.
 
 ### Direct Python checks of the witness and prior constructions
 
