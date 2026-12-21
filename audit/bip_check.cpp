@@ -18,7 +18,7 @@ Mask rows[16],cols[16];
 int result[4];
 uint64_t complete,connected,hits;
 ofstream samples;
-int degree(Mask x){return popcount(x);}
+int degree(Mask m){return popcount(m);}
 Mask bit(int d){return 1u<<d;}
 int edge_count(const Mask *r,int m){
     int p=0;

@@ -9,6 +9,11 @@ from time import perf_counter
 ROOT = Path(__file__).resolve().parent
 
 
+def require(condition, details):
+    if not condition:
+        raise ValueError(details)
+
+
 def load(kmax):
     profiles = []
     for k in range(2, kmax+1):
@@ -17,9 +22,9 @@ def load(kmax):
             for line in f:
                 data = line.split()
                 state = tuple(map(int, data[:7]))
-                assert len(data) == 9 and state[0] == k and state[1] in (1,2,3,4)
-                assert prev is None or prev < state
-                assert int(data[7]) > 0 and len(data[8]) == comb(k,2)
+                require(len(data) == 9 and state[0] == k and state[1] in (1,2,3,4), line)
+                require(prev is None or prev < state, line)
+                require(int(data[7]) > 0 and len(data[8]) == comb(k,2), line)
                 profiles.append((*state, data[8]))
                 prev = state
     return profiles
@@ -55,8 +60,8 @@ def describe(n, state, profiles):
         c3 += (a+(n-k)*p)*multiplicity
         c4 += (b+(n-k)*q)*multiplicity
         used4 |= D==4
-    assert order == n and used4
-    assert (x, diff) == (c2-c3, c4-c3) and min(x,diff) == margin
+    require(order == n and used4, (order, n, used4))
+    require((x, diff) == (c2-c3, c4-c3) and min(x,diff) == margin, (x, diff, margin))
     return dict(margin=margin, c2=c2, c3=c3, c4=c4, r=r, components=component_types)
 
 
@@ -114,7 +119,7 @@ def solve(n, kmax, profiles):
                   min_cost_surplus_by_order={k:t[0]-comb(n,2) for k,t in by_order.items()},
                   cheapest_positive=profiles[cheapest[2]] if cheapest else None)
     if cheapest is None or cheapest[0] >= comb(n,2):
-        assert result['best']['margin'] <= 0
+        require(result['best']['margin'] <= 0, result['best'])
     return result
 
 

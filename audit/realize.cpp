@@ -21,7 +21,7 @@ int two(int x){return x*(x-1)/2;}
 int count_of(U s){return int(popcount(s));}
 int begin_bit(U s){return int(countr_zero(s));}
 U one(int i){return U(1)<<i;}
-U bit(U s){return s&-s;}
+U bit(U s){return s&(U(0)-s);}
 
 void emit(const G &a,int triangles){
     leaves++;

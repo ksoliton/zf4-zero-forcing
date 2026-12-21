@@ -1,0 +1,97 @@
+name: Verify Lean, Tests, and Lightweight Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  python-and-cpp:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run independent regression tests (standard and -O)
+        run: |
+          python -m unittest discover -s tests -v
+          python -O -m unittest discover -s tests -v
+
+      - name: Verify 45-vertex witness and prior constructions
+        run: |
+          python search/witness.py
+          python audit/check45.py
+          python audit/check_prior.py
+          python components/tree.py
+          python audit/bip_samples.py
+
+      - name: Compile C++20 verification sources with strict warnings
+        run: |
+          mkdir -p ci_build
+          for pair in \
+            "branches:proof/branches.cpp" \
+            "shadow:proof/shadow.cpp" \
+            "degree:proof/bounds/degree.cpp" \
+            "catalog:components/catalog.cpp" \
+            "focus:components/focus.cpp" \
+            "minimal:search/minimal.cpp" \
+            "eleven:search/eleven.cpp" \
+            "extension:search/extension.cpp" \
+            "bipartite:audit/bipartite.cpp" \
+            "bip_check:audit/bip_check.cpp" \
+            "degrees:audit/degrees.cpp" \
+            "realize:audit/realize.cpp" \
+            "check_P:audit/check_P.cpp" \
+            "enumerate:audit/enumerate.cpp"
+          do
+            name="${pair%%:*}"
+            src="${pair#*:}"
+            g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic "$src" -o "ci_build/$name"
+          done
+
+      - name: Run lightweight C++ checks (cycle-rank DP, Route 2 k>=13, small catalog)
+        run: |
+          cd ci_build
+          ./branches --through-51
+          ./minimal
+          ./degree > degree.txt
+          diff -u --strip-trailing-cr ../proof/bounds/large.txt large.txt
+          ./shadow large.txt fastP.txt
+          diff -u --strip-trailing-cr ../proof/fastP.txt fastP.txt
+          python ../proof/inspect.py fastP.txt
+          python ../proof/bounds/extra.py fastP.txt
+          ./catalog 2 8
+          for k in 2 3 4 5 6 7 8; do
+            diff -u --strip-trailing-cr "../components/profiles${k}.txt" "profiles${k}.txt"
+          done
+
+  lean:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install elan and Lean toolchain
+        run: |
+          curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Build Lean 4 proof and check axiom dependencies
+        working-directory: lean
+        run: |
+          lake build 2>&1 | tee lean_build.log
+          grep -F "'ZF4.H45_matches_witness45Edges' depends on axioms: [propext, Classical.choice, Quot.sound]" lean_build.log
+          grep -F "'ZF4.witness45_exact_poly' depends on axioms: [propext, Classical.choice, Quot.sound]" lean_build.log
+          grep -F "'ZF4.exists_non_unimodal_maxDeg4_45' depends on axioms: [propext, Classical.choice, Quot.sound]" lean_build.log
+          if grep -E "sorryAx|Lean\.ofReduceBool" lean_build.log; then
+            echo "Unexpected non-standard axiom detected"
+            exit 1
+          fi

@@ -13,6 +13,7 @@ constexpr int K=16;
 int pc(M x){return popcount(x);}
 int first(M x){return countr_zero(x);}
 M bit(int i){return M(1)<<i;}
+M low(M x){return x&(M(0)-x);}
 int c2(int x){return x*(x-1)/2;}
 int KK(int m){int z=1;while(c2(z+1)<=m)z++;return c2(z)*(z-2)/3+c2(m-c2(z));}
 int L(int q,int p){return p*c2(3*q/p)+3*q%p*(3*q/p);}
@@ -58,9 +59,9 @@ void test(int t){
     int quads=0;
     for(int i=0;i<k;i++)for(M x=h[i]&(bit(i)-1);x;x&=x-1)
         for(M z=h[i]&h[first(x)]&(bit(first(x))-1);z;z&=z-1){
-            M tr=bit(i)|(x&-x)|(z&-z);
+            M tr=bit(i)|low(x)|low(z);
             for(M v=support^tr;v;v&=v-1){
-                uint64_t &stamp=tags[tr|(v&-v)];
+                uint64_t &stamp=tags[tr|low(v)];
                 if(stamp!=eligible)stamp=eligible,++quads;
             }
         }
@@ -88,11 +89,11 @@ void choose(M active,int v,M rest,int need,M take,int tri){
     if(need>pc(rest))return;
     int j=first(rest);
     M cell=0;
-    for(M b=rest;b;b&=b-1)if(d[first(b)]==d[j]&&h[first(b)]==h[j])cell|=b&-b;
+    for(M b=rest;b;b&=b-1)if(d[first(b)]==d[j]&&h[first(b)]==h[j])cell|=low(b);
     rest^=cell;
     choose(active,v,rest,need,take,tri);
     while(need&&cell){
-        take|=cell&-cell;cell&=cell-1;
+        take|=low(cell);cell&=cell-1;
         choose(active,v,rest,--need,take,tri);
     }
 }
@@ -125,7 +126,7 @@ void row(M active,int tri){
     choose(active,v,unsat^bit(v),mx,0,tri);
 }
 void evaluate(){
-    const int leaves=count(d,d+k,1);
+    const int leaves=int(count(d,d+k,1));
     int ub=0,prefix=0,edges=0;
     W=0;
     for(int i=0;i<k;i++){

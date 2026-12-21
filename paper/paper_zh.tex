@@ -6,6 +6,7 @@
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 
@@ -20,68 +21,68 @@
 \newcommand{\comp}[1]{\overline{#1}}
 \newcommand{\Z}{\mathbb{Z}}
 
-\title{补图最大度为 $4$ 的非单峰零强制多项式的最小阶}
-\author{Yuuki (\texttt{ksoliton})\thanks{代码与形式化证明仓库：\url{https://github.com/ksoliton/zf4-zero-forcing}。本研究在 AI 辅助推导与交叉审计下完成，各部分验证边界见第~\ref{sec:status}~节。}}
+\title{补图最大度为 $4$ 时具有非单峰零强制多项式的图的最小阶}
+\author{Yuuki (\texttt{ksoliton})\thanks{代码与形式化证明仓库：\url{https://github.com/ksoliton/zf4-zero-forcing}。本研究使用 AI 工具辅助数学推导、编程与验证，验证边界与文献归属见第~\ref{sec:status}~节。}}
 \date{2026 年 12 月 22 日}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-设 $G$ 为 $n$ 阶有限简单图，令 $H = \comp{G}$ 为其补图，记 $c_j(G)$ 为使得补集构成 $G$ 的标准零强制集的 $j$ 元初始白点集个数。$G$ 的普通零强制多项式定义为 $Z_G(x) = \sum_{j=0}^{n} c_j(G) x^{n-j}$。Kishore~(2026) 证明了只要 $\Delta(H) \le 3$，$Z_G(x)$ 必然单峰；而在 $\Delta(H) = 4$ 时开始出现非单峰反例。记 $f(4)$ 为满足 $\Delta(\comp{G}) = 4$ 且 $Z_G(x)$ 不单峰的最小顶点数，并定义谷深极值 $M(n) = \max_{\Delta(H)=4} \min\{c_2 - c_3,\, c_4 - c_3\}$。
+设 $G$ 为 $n$ 阶有限简单图，$H = \comp{G}$ 为其补图，记 $c_j(G)$ 为补集构成 $G$ 的标准零强制集的 $j$ 元初始白点集个数。$G$ 的零强制多项式定义为 $Z_G(x) = \sum_{j=0}^{n} c_j(G) x^{n-j}$。Kishore~(2026) 证明了 $\Delta(H) \le 3$ 时 $Z_G(x)$ 必单峰；Destopirow 等~(2026) 构造了所有 $n \ge 75$ 且 $\Delta(H) = 4$ 的非单峰反例，但未确定最小阶。记 $f(4)$ 为满足 $\Delta(\comp{G}) = 4$ 且 $Z_G(x)$ 非单峰的图的最小阶数，定义最大谷深 $M(n) = \max_{\Delta(H)=4} \min\{c_2 - c_3,\, c_4 - c_3\}$。
 
-本文给出计算机辅助证明：
+本文证明
 \[
   f(4) = 45, \qquad
   M(n) =
   \begin{cases}
     0, & 8 \le n \le 44,\\
     5, & n = 45,\\
-    n - 30, & 46 \le n \le 51.
+    n - 30, & 46 \le n \le 51,
   \end{cases}
 \]
-进一步地，本文完整分类了 $n = 45$ 处的全部最小反例：45 阶反例恰有 $112$ 个非同构图类。每个最小反例的补图都包含同一个 $11$ 阶二部非入射核心 $D$（由臂长为 $(1,1,3)$ 的唯一 $6$ 阶树构造），其余 $34$ 个顶点由若干团、完全二部图与孤立点构成，总孪生点对损失不超过 $15$。有且仅有一个同构类达到最大谷深 $5$，即 $H_{45} = D \sqcup 11 P_3 \sqcup K_1$，其补图 $G_{45} = \comp{H_{45}}$ 的零强制多项式为
+且对 $5 \le n \le 7$ 亦有 $M(n) = 0$。在 $n = 45$ 处，非单峰反例恰有 $112$ 个非同构图类。每个最小反例的补图都含同一个 $11$ 阶二部非入射核心 $D$（由臂长为 $(1,1,3)$ 的唯一 $6$ 阶树构造），其余 $34$ 个顶点由若干完全图、完全二部图与孤立点构成，总孪生点对损失不超过 $15$。达到最大谷深 $5$ 的同构类唯一，为 $H_{45} = D \sqcup 11 P_3 \sqcup K_1$，其补图 $G_{45} = \comp{H_{45}}$ 满足
 \[
   Z_{G_{45}}(x) = x^{45} + 45x^{44} + 979x^{43} + 974x^{42} + 989x^{41} + 314x^{40}.
 \]
 
-其中 $45$ 阶见证构造、精确多项式与上界 $f(4) \le 45$ 已在 Lean~4.37.1 内核中完成独立形式化证明（零第三方库、零 \texttt{sorry}、禁用 \texttt{native\_decide}）；下界 $f(4) \ge 45$、$8 \le n \le 51$ 的逐阶谷深极值及 $112$ 个最小同构类分类由手工组合归约结合两条独立、可一键复现的 C++20/Python 有限穷举路线给出。
+$G_{45}$ 的构造、精确多项式与上界 $f(4) \le 45$ 已在 Lean~4.37.1 中无外部依赖地形式化验证。下界 $f(4) \ge 45$、$8 \le n \le 51$ 的最大谷深及 $112$ 类分类由结构归约与两条独立的 C++20/Python 有限计算给出。
 \end{abstract}
 
-\section{引言与主要定理}
+\section{引言}
 \label{sec:intro}
 
-本文所讨论的图均为有限简单图。对 $n$ 阶图 $G = (V, E)$，记其补图为 $H = \comp{G}$。在 $G$ 上的标准\textbf{零强制}（zero forcing）染色过程中，顶点初始被染成蓝色或白色；每一步中，若蓝点 $u$ 在 $G$ 中恰有\emph{唯一}一个白邻点 $v$，则 $u$ 可将 $v$ 强染为蓝色。若重复施力能使全图变蓝，则称初始蓝点集 $B \subseteq V$ 为 $G$ 的\textbf{零强制集}，等价地称初始白点集 $W = V \setminus B$ 在 $G$ 中\textbf{成功}。
+本文所论图均为有限简单图。对 $n$ 阶图 $G = (V, E)$，记其补图为 $H = \comp{G}$。在 $G$ 上的标准\emph{零强制}（zero forcing）过程中，顶点初始染为蓝色或白色；每步中，若蓝点 $u$ 在 $G$ 中恰有唯一白邻点 $v$，则 $u$ 将 $v$ 染为蓝色。若重复施力可使全图变蓝，则称初始蓝点集 $B \subseteq V$ 为 $G$ 的\emph{零强制集}，等价地称初始白点集 $W = V \setminus B$ 在 $G$ 中\emph{成功}。
 
 \begin{definition}[零强制多项式与单峰性]
-对 $0 \le j \le n$，记 $c_j = c_j(G)$ 为 $G$ 中成功的 $j$ 元初始白点集个数，记 $z_k = z_k(G) = c_{n-k}(G)$ 为 $G$ 的 $k$ 元初始蓝点零强制集个数。$G$ 的\textbf{零强制多项式}定义为
+对 $0 \le j \le n$，记 $c_j = c_j(G)$ 为成功的 $j$ 元初始白点集个数，记 $z_k = z_k(G) = c_{n-k}(G)$ 为 $k$ 元零强制集个数。$G$ 的\emph{零强制多项式}定义为
 \[
   Z_G(x) = \sum_{k=0}^{n} z_k x^k = \sum_{j=0}^{n} c_j x^{n-j}.
 \]
-称非负整数序列 $(a_0, a_1, \dots, a_n)$ 为\textbf{单峰}的（允许平峰），若存在下标 $m \in \{0, \dots, n\}$ 使得
+称非负整数序列 $(a_0, a_1, \dots, a_n)$ 是\emph{单峰}的（允许平峰），若存在下标 $r \in \{0, \dots, n\}$ 使得
 \[
-  a_0 \le a_1 \le \dots \le a_m \ge a_{m+1} \ge \dots \ge a_n.
+  a_0 \le a_1 \le \dots \le a_r \ge a_{r+1} \ge \dots \ge a_n.
 \]
-等价地，序列不单峰当且仅当存在 $i < j < k$ 使得 $a_i > a_j < a_k$。系数序列逆序保持单峰性。
+等价地，序列非单峰当且仅当存在 $i < j < k$ 使 $a_i > a_j < a_k$。逆序不改变单峰性。
 \end{definition}
 
-零强制参数最初起源于图对应对称矩阵族的最小秩问题。Boyer 等~\cite{Boyer2018,Boyer2019} 系统引入并研究了零强制多项式 $Z_G(x)$，提出“是否所有图的零强制多项式皆单峰”的猜想与问题。近期这一猜想已被先后反证：Newton 与 Brimkov~\cite{NewtonBrimkov2026} 构造了 $\Delta(\comp{G}) = 23$ 的 $82$ 阶与 $81$ 阶反例，Graham~\cite{Graham2026} 构造了 $\Delta(\comp{G}) = 33$ 的 $73$ 阶反例，Kishore~\cite{Kishore2026} 构造了 $\Delta(\comp{G}) = 10$ 的 $25$ 阶反例与 $\Delta(\comp{G}) = 8$ 的 $17$ 阶反例。
+Boyer 等~\cite{Boyer2018,Boyer2019} 引入 $Z_G(x)$ 并提出所有图的零强制多项式是否皆单峰的问题。此后多篇工作给出反例：Newton 与 Brimkov~\cite{NewtonBrimkov2026}（$82$ 阶与 $81$ 阶，$\Delta(\comp{G}) = 23$）、Graham~\cite{Graham2026}（$73$ 阶，$\Delta(\comp{G}) = 33$）、SCOPE~\cite{SCOPE2026}（$18$ 阶，$\Delta(\comp{G}) = 7$）、FlareZ123~\cite{FlareZ123}（$17$ 阶，$\Delta(\comp{G}) = 7$）以及 Kishore~\cite{Kishore2026}（$25$ 阶与 $17$ 阶，$\Delta(\comp{G}) = 10$ 与 $8$）。
 
-另一方面，Kishore~\cite[定理~1]{Kishore2026} 证明了当 $\Delta(\comp{G}) \le 3$ 时，$Z_G(x)$ 必然单峰（尽管更强的对数凹性可在 $\Delta(\comp{G}) \le 3$ 时失效，其最小反例阶数为 $35$，见~\cite{TruReturing2026}）。因此，$\Delta(\comp{G}) = 4$ 是零强制多项式首次打破单峰性的精确临界补图最大度。由此自然定义极值参数
+另一方面，Kishore~\cite[定理~1]{Kishore2026} 证明了当 $\Delta(\comp{G}) \le 3$ 时 $Z_G(x)$ 必单峰（而该图类的对数凹性在 $35$ 阶已可失效~\cite{TruReturing2026}）。结合 Destopirow 等~\cite{Destopirow2026} 基于打孔及完整 Fano 非关联图给出的对所有 $n \ge 75$ 有效的 $\Delta(\comp{G}) = 4$ 非单峰构造，可知 $\Delta(\comp{G}) = 4$ 是单峰性失效的临界补图最大度。Destopirow 等未确定该条件下的最小阶。由此定义
 \[
-  f(4) := \min\bigl\{ |V(G)| : \Delta(\comp{G}) = 4 \text{ 且 } Z_G(x) \text{ 不单峰} \bigr\},
+  f(4) := \min\bigl\{ |V(G)| : \Delta(\comp{G}) = 4 \text{ 且 } Z_G(x) \text{ 非单峰} \bigr\},
 \]
-以及固定阶数 $n$ 上满足 $\Delta(H) = 4$、$G = \comp{H}$ 的最大谷深
+以及对任意整数 $n \ge 5$ 定义最大谷深
 \[
-  M(n) := \max_{\substack{|V(H)| = n \\ \Delta(H) = 4}} \min\{c_2(G) - c_3(G),\, c_4(G) - c_3(G)\}.
+  M(n) := \max_{\substack{|V(H)| = n \\ \Delta(H) = 4}} \min\{c_2(G) - c_3(G),\, c_4(G) - c_3(G)\} \qquad (G = \comp{H}).
 \]
-由后文命题~\ref{prop:valley} 可知，当 $\Delta(H) = 4$ 时，$Z_G$ 不单峰当且仅当 $c_2 > c_3 < c_4$，因此 $M(n) > 0$ 恰等价于 $n$ 阶存在反例。
+由命题~\ref{prop:valley} 可知，当 $\Delta(H) = 4$ 时，$Z_G(x)$ 非单峰当且仅当 $c_2 > c_3 < c_4$，因此 $M(n) > 0$ 等价于 $n$ 阶存在反例。
 
-\subsection{主要结论}
+\subsection{主要结果}
 
-\begin{theorem}[最小阶与逐阶最大谷深]
+\begin{theorem}[最小阶与最大谷深]
 \label{thm:main}
-满足 $\Delta(\comp{G}) = 4$ 且零强制多项式不单峰的有限简单图最小阶数为 $f(4) = 45$。进一步地，对 $8 \le n \le 51$ 有
+有 $f(4) = 45$，且对 $8 \le n \le 51$ 有
 \[
   M(n) =
   \begin{cases}
@@ -90,78 +91,78 @@
     n - 30, & 46 \le n \le 51.
   \end{cases}
 \]
-特别地，对任意 $n \le 44$ 且 $\Delta(\comp{G}) = 4$ 的图 $G$，$Z_G(x)$ 皆单峰；对任意 $n \ge 45$ 皆存在反例。
+此外，对 $5 \le n \le 7$ 亦有 $M(n) = 0$。从而对任意 $n \le 44$ 且 $\Delta(\comp{G}) = 4$ 的图 $G$，$Z_G(x)$ 均单峰；对任意 $n \ge 45$ 皆存在反例。
 \end{theorem}
 
 \begin{theorem}[$45$ 阶最小反例的完整分类]
 \label{thm:classification}
-在 $n = 45$ 处，满足 $\Delta(\comp{G}) = 4$ 且 $Z_G(x)$ 不单峰的图恰有 $112$ 个同构类。$45$ 阶图 $H = \comp{G}$（$\Delta(H) = 4$）给出反例，当且仅当
+在 $n = 45$ 处，满足 $\Delta(\comp{G}) = 4$ 且 $Z_G(x)$ 非单峰的图恰有 $112$ 个同构类。$45$ 阶图 $H = \comp{G}$（$\Delta(H) = 4$）给出反例当且仅当
 \[
   H \cong D \sqcup r K_1 \sqcup \bigsqcup_{i \in \mathcal{I}} m_i F_i,
 \]
-其中 $D$ 为第~\ref{sec:witness}~节构造的唯一 $11$ 阶二部核心，$\mathcal{I}$ 由 $13$ 种非平凡连通分量构成，即完全图 $K_s$（$2 \le s \le 5$）与完全二部图 $K_{a,b}$（$1 \le a \le b \le 4$，去掉与 $K_2$ 重复的 $(1,1)$），外部填充总点数满足 $r + \sum_{i \in \mathcal{I}} m_i |V(F_i)| = 34$，且总孪生点对损失
+其中 $D$ 为第~\ref{sec:witness}~节的 $11$ 阶二部核心，$\mathcal{I}$ 包含 $13$ 种连通图，即完全图 $K_s$（$2 \le s \le 5$）与完全二部图 $K_{a,b}$（$1 \le a \le b \le 4$，去掉与 $K_2$ 重复的 $(1,1)$），总顶点数满足 $r + \sum_{i \in \mathcal{I}} m_i |V(F_i)| = 34$，且孪生点对总损失
 \[
   L = \binom{r}{2} + \sum_{i \in \mathcal{I}} m_i \ell(F_i)
 \]
-满足 $L \le 15$（实际必有 $11 \le L \le 15$），其中 $\ell(K_s) = \binom{s}{2}$、$\ell(K_{a,b}) = \binom{a}{2} + \binom{b}{2}$。每张此类图的系数向量恰为 $(1, 45, 990 - L, 974, 989, 314)$，谷深为 $16 - L$。按谷深 $1, 2, 3, 4, 5$ 统计，同构类数依次为 $61, 32, 13, 5, 1$。唯一达到最大谷深 $5$ 的构造为 $H_{45} = D \sqcup 11 P_3 \sqcup K_1$。
+满足 $L \le 15$（实际必有 $11 \le L \le 15$），其中 $\ell(K_s) = \binom{s}{2}$、$\ell(K_{a,b}) = \binom{a}{2} + \binom{b}{2}$。每张此类图的系数向量为 $(1, 45, 990 - L, 974, 989, 314)$，谷深为 $16 - L$。按谷深 $1, 2, 3, 4, 5$，同构类数依次为 $61, 32, 13, 5, 1$。唯一达到最大谷深 $5$ 的构造为 $H_{45} = D \sqcup 11 P_3 \sqcup K_1$。
 \end{theorem}
 
-\begin{theorem}[上界 $f(4) \le 45$ 的 Lean~4 内核形式化证明]
+\begin{theorem}[上界的形式化验证]
 \label{thm:lean}
-$45$ 阶见证图 $H_{45} = D \sqcup 11 P_3 \sqcup K_1$ 的显式构造、其与 $42$ 边证书 \texttt{search/witness45.json} 的逐边等价性、$\Delta(H_{45}) = 4$、精确零强制多项式
+$H_{45} = D \sqcup 11 P_3 \sqcup K_1$ 的构造、其与 $42$ 边列表 \texttt{search/witness45.json} 的逐边一致、$\Delta(H_{45}) = 4$、精确多项式
 \[
   Z_{G_{45}}(x) = x^{45} + 45x^{44} + 979x^{43} + 974x^{42} + 989x^{41} + 314x^{40}
 \]
-及其非单峰性（从而 $f(4) \le 45$）已在 Lean~4.37.1 内核（\texttt{lean/ZF4/}）中完整形式化验证，仅依赖标准公理 \texttt{[propext, Classical.choice, Quot.sound]}，零第三方库、零 \texttt{sorry}、未使用 \texttt{native\_decide}。
+及其非单峰性（从而 $f(4) \le 45$）均已在 Lean~4.37.1（\texttt{lean/ZF4/}）中无外部依赖地形式化验证，仅依赖标准公理 \texttt{propext}、\texttt{Classical.choice} 与 \texttt{Quot.sound}。
 \end{theorem}
 
-\subsection{验证边界与研究说明}
+\subsection{验证范围与方法归属}
 \label{sec:status}
 
-为清晰界定各结论的验证强度，表~\ref{tab:status} 列出本文各模块的证明与核验方式。第~\ref{sec:reductions}--\ref{sec:cycle-rank}~节所有理论引理均给出完整手算证明；有限穷举部分对最小性 $f(4) = 45$ 提供了两条相互独立的路线，并对 $k \le 12$ 与 $46 \le n \le 51$ 分别实施独立交叉复核。本研究由 AI 辅助推导与交叉审计完成，尚未经过同行评议，不作超出 \texttt{audit/literature.md} 检索记录之外的学术优先权声明。
+表~\ref{tab:status} 区分了本文各部分的证明与验证方式。第~\ref{sec:reductions}--\ref{sec:cycle-rank}~节为自足的手算证明；下界 $f(4) \ge 45$ 由两条独立的 C++20/Python 计算路线给出，并对 $k \le 12$ 与 $46 \le n \le 51$ 分别实施独立核对。本文使用的多项基础技术有公开先例：白点集计数、邻域下影与孪生类归约见~\cite{Kishore2026}；$P_3$ 外部填充、补图分量分解与点对图双支关联界见~\cite{TruReturing2026}；按分量合并系数差的支配动态规划见~\cite{FlareZ123}。本研究使用 AI 工具辅助数学推导、编程与验证，尚未经同行评议，文献查新与方法来源见 \texttt{audit/literature.md}。
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.26\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.25\textwidth}@{}}
 \toprule
-结论 / 模块 & 验证方式 & 主要证据文件 \\
+结论 & 验证方式 & 入口文件 \\
 \midrule
-$f(4) \le 45$ 与精确 $Z_{G_{45}}(x)$ & Lean~4.37.1 内核证明 + 手算 + Python & \texttt{lean/ZF4/Witness45.lean} \\
-结构归约与不等式（第~\ref{sec:reductions}, \ref{sec:decomp}, \ref{sec:cycle-rank}~节） & 完整人工可读证明 & 本文第~\ref{sec:reductions}--\ref{sec:cycle-rank}~节 \\
-$f(4) \ge 45$ 路线一（圈秩界 + $k \le 13$ 扫描） & 可复现 C++20/Python 穷举 & \texttt{reproduce.py} \\
-$f(4) \ge 45$ 路线二（点对图路线，免 $k=13$ 扫描） & 独立 C++20/Python 穷举 & \texttt{reproduce.py --minimum} \\
-$46 \le n \le 51$ 极值与 $112$ 类分类 & C++20/Python + 二分/非二分交叉验证 & \texttt{reproduce.py --cross} \\
+$f(4) \le 45$ 与 $Z_{G_{45}}(x)$ & Lean~4.37.1 形式化证明、手算证明与 Python 枚举 & \texttt{lean/ZF4/Witness45.lean} \\
+结构归约与组合界 & 手算证明 & 第~\ref{sec:reductions}--\ref{sec:cycle-rank}~节 \\
+$f(4) \ge 45$（路线一） & 圈秩 DP 与 $k \le 13$ 枚举（C++20/Python） & \texttt{reproduce.py} \\
+$f(4) \ge 45$（路线二） & 点对图实现（免 $k=13$ 扫描） & \texttt{reproduce.py --minimum} \\
+$M(n)$（$46 \le n \le 51$）与 $112$ 类 & C++20/Python 枚举与二分/连通 $P$ 复核 & \texttt{reproduce.py --cross} \\
 \bottomrule
-\end{tabular}
-\caption{本文各部分结论的验证边界汇总。}
+\end{tabularx}
+\caption{本文各部分结论的验证范围汇总。}
 \label{tab:status}
 \end{table}
 
-\section{补图最大度为 $4$ 时的结构归约}
+\section{\texorpdfstring{$\Delta(H) \le 4$}{Delta(H) <= 4} 时的结构归约}
 \label{sec:reductions}
 
-本节固定 $n$ 阶图 $G$ 与补图 $H = \comp{G}$，设 $\Delta(H) \le 4$。在 $G$ 中，蓝点 $u \notin W$ 能对白点 $v \in W$ 发起施力，当且仅当 $uv \notin E(H)$ 且 $W \setminus \{v\} \subseteq N_H(u)$。
+本节固定 $n$ 阶图 $G$ 与补图 $H = \comp{G}$，设 $\Delta(H) \le 4$。蓝点 $u \notin W$ 能在 $G$ 中强制白点 $v \in W$，当且仅当 $uv \notin E(H)$ 且 $W \setminus \{v\} \subseteq N_H(u)$。
 
-\begin{lemma}[单调性与层间包含不等式]
+\begin{lemma}[单调性与层间不等式]
 \label{lem:basic}
 设 $G = \comp{H}$ 为 $n$ 阶图，则：
 \begin{enumerate}[label=(\roman*)]
-  \item 若 $W$ 成功且 $W' \subseteq W$，则 $W'$ 成功；
+  \item 若 $W$ 在 $G$ 中成功且 $W' \subseteq W$，则 $W'$ 成功；
   \item 若 $\Delta(H) \le 4$，则对所有 $j \ge 6$ 有 $c_j(G) = 0$；
   \item 对所有 $0 \le j < n$，有 $(j + 1) c_{j+1} \le (n - j) c_j$。
 \end{enumerate}
 \end{lemma}
 
 \begin{proof}
-(i) 将 $W \setminus W'$ 预先染蓝，沿 $W$ 的合法施力序列跳过目标已蓝的步骤即可。
-(ii) 首步 $u \to v$ 要求 $W \setminus \{v\} \subseteq N_H(u)$，故 $|W| - 1 \le \deg_H(u) \le 4$，即 $|W| \le 5$。
-(iii) 由 (i)，每个成功 $(j+1)$ 元集含 $j+1$ 个成功 $j$ 元子集，而每个成功 $j$ 元集至多包含于 $n - j$ 个 $(j+1)$ 元集中；双计包含对即得。
+(i) 将 $W \setminus W'$ 预染为蓝色，沿 $W$ 的施力序列跳过目标已蓝的步骤即可。
+(ii) 首步 $u \to v$ 要求 $W \setminus \{v\} \subseteq N_H(u)$，故 $|W| - 1 \le \deg_H(u) \le 4$。
+(iii) 由 (i)，每个成功 $(j+1)$ 元集含 $j+1$ 个成功 $j$ 元子集，而每个成功 $j$ 元集至多属于 $n - j$ 个 $(j+1)$ 元集，双计包含对即得。
 \end{proof}
 
-\subsection{中心重数界与尾段单调性 $c_5 \le c_4$}
+\subsection{中心重数界与 \texorpdfstring{$c_5 \le c_4$}{c\_5 <= c\_4}}
 
-对 $W \subseteq V(H)$，称 $u \in \bigcap_{w \in W} N_H(w)$ 为 $W$ 在 $H$ 中的一个\textbf{中心}。
+对 $W \subseteq V(H)$，称 $u \in \bigcap_{w \in W} N_H(w)$ 为 $W$ 在 $H$ 中的\emph{中心}。
 
 \begin{lemma}[中心重数上界]
 \label{lem:center}
@@ -169,13 +170,13 @@ $46 \le n \le 51$ 极值与 $112$ 类分类 & C++20/Python + 二分/非二分交
 \[
   \left|\bigcap_{w \in W} N_H(w)\right| \le \Delta(H) - j + 1.
 \]
-特别地，当 $\Delta(H) = 4$ 时，每个成功的四元开邻域在 $H$ 中有且仅有一个中心。
+特别地，当 $\Delta(H) \le 4$ 时，每个成功的四元开邻域在 $H$ 中恰有一个中心。
 \end{lemma}
 
 \begin{proof}
-固定 $W$ 的一条合法施力序列，取前 $j - 2$ 步 $u_1 \to w_1, \dots, u_{j-2} \to w_{j-2}$，剩下最终白点对 $e = \{w_{j-1}, w_j\}$。每次施力完成后施力点在 $G$ 中已无白邻点，不会再次施力，故 $u_1, \dots, u_{j-2}$ 互异。当 $u_i$ 强制 $w_i$ 时，$e$ 两端尚为白色，因此 $u_i \in N_H(w_{j-1}) \cap N_H(w_j)$；又因 $u_i w_i \in E(G)$，有 $u_i \notin N_H(w_i)$，故 $u_i \notin \bigcap_{w \in W} N_H(w)$。
+固定 $W$ 的一条施力序列，取前 $j - 2$ 步 $u_1 \to w_1, \dots, u_{j-2} \to w_{j-2}$，剩余白点对 $e = \{w_{j-1}, w_j\}$。每次施力后施力点在 $G$ 中已无白邻点，不能再施力，故 $u_1, \dots, u_{j-2}$ 互异。当 $u_i$ 强制 $w_i$ 时，$e$ 两端皆为白色，故 $u_i \in N_H(w_{j-1}) \cap N_H(w_j)$；又因 $u_i w_i \in E(G)$，有 $u_i \notin N_H(w_i)$，故 $u_i \notin \bigcap_{w \in W} N_H(w)$。
 
-另一方面，$|N_H(w_{j-1}) \cap N_H(w_j)| \le \Delta(H) - 1$：若取到 $\Delta(H)$，则 $N_H(w_{j-1}) = N_H(w_j)$ 且 $w_{j-1} w_j \notin E(H)$，无蓝点能区分二者，与 $e$ 成功矛盾。由于 $\bigcap_{w \in W} N_H(w)$ 与 $\{u_1, \dots, u_{j-2}\}$ 是 $N_H(w_{j-1}) \cap N_H(w_j)$ 的两个不相交子集，故相加不超过 $\Delta(H) - 1$。
+另一方面，$|N_H(w_{j-1}) \cap N_H(w_j)| \le \Delta(H) - 1$：若取到 $\Delta(H)$，则 $N_H(w_{j-1}) = N_H(w_j)$ 且 $w_{j-1} w_j \notin E(H)$，无蓝点能区分二者，与 $e$ 成功矛盾。由于 $\bigcap_{w \in W} N_H(w)$ 与 $\{u_1, \dots, u_{j-2}\}$ 是 $N_H(w_{j-1}) \cap N_H(w_j)$ 的不相交子集，故二者基数之和不超过 $\Delta(H) - 1$。
 \end{proof}
 
 \begin{proposition}[尾段单调性]
@@ -184,65 +185,69 @@ $46 \le n \le 51$ 极值与 $112$ 类分类 & C++20/Python + 二分/非二分交
 \end{proposition}
 
 \begin{proof}
-当 $n \le 9$ 时，引理~\ref{lem:basic}(iii) 取 $j = 4$ 直接给出 $5 c_5 \le (n - 4) c_4 \le 5 c_4$。以下设 $n \ge 8$。令 $\mathcal{T}$ 为所有成功的四元开邻域（按集合去重），$t_4 = |\mathcal{T}|$。由引理~\ref{lem:center}，每个 $T \in \mathcal{T}$ 有唯一中心 $u_T$。任意成功五元集首步必留下某个 $T \in \mathcal{T}$，且首步被强制顶点落于 $T \cup \{u_T\}$ 之外，故 $c_5 \le (n - 5) t_4$。
+当 $n \le 9$ 时，引理~\ref{lem:basic}(iii) 取 $j = 4$ 给出 $5 c_5 \le (n - 4) c_4 \le 5 c_4$。以下设 $n \ge 8$。令 $\mathcal{T}$ 为所有互异的成功四元开邻域，$t_4 = |\mathcal{T}|$。由引理~\ref{lem:center}，每个 $T \in \mathcal{T}$ 有唯一中心 $u_T$。任意成功五元集首步必留下某个 $T \in \mathcal{T}$，且目标顶点落于 $T \cup \{u_T\}$ 之外，故 $c_5 \le (n - 5) t_4$。
 
-令 $\mathcal{S}$ 为 $\mathcal{T}$ 中所有成员的三元子集族（按集合去重）。对每个 $S \in \mathcal{S}$，固定一个含它的 $T \in \mathcal{T}$ 及中心 $u_T$。对任意 $x \notin T \cup \{u_T\}$，$u_T$ 可先强制 $x$ 而留下成功的 $S$；再加 $T$ 本身，每个 $S \in \mathcal{S}$ 至少属于 $n - 4$ 个成功四元集。对任一成功四元集 $W$，记 $a_W = |\{S \in \mathcal{S} : S \subset W\}| \in \{0,1,2,3,4\}$，直接验证恒有 $1 \ge \frac{a_W}{2} - \frac{1}{6}\binom{a_W}{2}$。乘以 $12$ 并对所有成功四元集求和，注意到同属一四元集的两不同三元集交于唯一点对 $e$ 且并集唯一确定该四元集，记 $d_e, r_e$ 分别为含 $e$ 的 $\mathcal{S}, \mathcal{T}$ 成员数，得
+令 $\mathcal{S}$ 为 $\mathcal{T}$ 中所有成员的三元子集族（去重）。对每个 $S \in \mathcal{S}$，固定一个含它的 $T \in \mathcal{T}$ 及中心 $u_T$；加入任一 $x \notin T \cup \{u_T\}$ 得到成功四元集 $S \cup \{x\}$（由 $u_T \to x$），连同 $T$ 本身，每个 $S \in \mathcal{S}$ 至少属于 $n - 4$ 个成功四元集。对任一成功四元集 $W$，记 $a_W = |\{S \in \mathcal{S} : S \subset W\}| \in \{0,1,2,3,4\}$，直接检验有 $1 \ge \frac{a_W}{2} - \frac{1}{6}\binom{a_W}{2}$。乘以 $12$ 并对全部成功四元集求和，记 $d_e, r_e$ 分别为含无序点对 $e$ 的 $\mathcal{S}, \mathcal{T}$ 成员数，由同属一四元集的两不同三元集交于唯一点对且并集唯一确定该四元集，得
 \[
   12 c_4 \ge \sum_e \bigl( 2(n - 4) d_e - d_e(d_e - 1) \bigr).
 \]
-若 $r_e \ge 1$，则 $e$ 成功，故其在 $H$ 中至多有 $3$ 个公共邻点，从而 $1 \le r_e \le 3$。将含 $e$ 的 $r_e$ 个四元集删去 $e$ 后得到 $r_e$ 条不同边，恰有 $d_e$ 个非孤立端点，故 $(r_e, d_e)$ 只可能是 $(1,2), (2,3), (2,4), (3,3), (3,4), (3,5), (3,6)$。对这七种情形，$2(n-4)d_e - d_e(d_e-1) - 2(n-5)r_e$ 关于 $n$ 非减（因 $d_e \ge r_e$），且在 $n = 8$ 依次取值 $8, 6, 8, 0, 2, 2, 0$，均非负。求和并用 $\sum_e r_e = 6 t_4$ 即得 $12 c_4 \ge 12 (n - 5) t_4$，从而 $c_4 \ge (n - 5) t_4 \ge c_5$。
+若 $d_e > 0$ 则 $r_e \ge 1$；此时 $e$ 成功，故在 $H$ 中至多有 $3$ 个公共邻点，且不同 $T \in \mathcal{T}$ 有不同中心，从而 $1 \le r_e \le 3$。将含 $e$ 的 $r_e$ 个四元集删去 $e$ 后得 $r_e$ 条不同边，其并集恰有 $d_e$ 个顶点，故 $(r_e, d_e)$ 只能取
+\[
+  (1,2),\quad (2,3),\quad (2,4),\quad (3,3),\quad (3,4),\quad (3,5),\quad (3,6).
+\]
+在这七种情形中，$2(n-4)d_e - d_e(d_e-1) - 2(n-5)r_e$ 关于 $n$ 非减（因 $d_e \ge r_e$），且在 $n = 8$ 依次取值 $8, 6, 8, 0, 2, 2, 0$。求和并利用 $\sum_e r_e = 6 t_4$ 得 $12 c_4 \ge 12 (n - 5) t_4$，即 $c_4 \ge (n - 5) t_4 \ge c_5$。
 \end{proof}
 
-\subsection{孪生类与谷底充要条件}
+\subsection{孪生类与谷底判别条件}
 
-若顶点 $x, y \in V(H)$ 满足 $N_H(x) \setminus \{y\} = N_H(y) \setminus \{x\}$（含 $x = y$），则称 $x, y$ 互为\textbf{孪生}。
+若顶点 $x, y \in V(H)$ 满足 $N_H(x) \setminus \{y\} = N_H(y) \setminus \{x\}$（含 $x = y$），称 $x, y$ 互为\emph{孪生}。
 
-\begin{proposition}[谷底的充要性]
+\begin{proposition}[谷底充要条件]
 \label{prop:valley}
 设 $\Delta(H) \le 4$，$G = \comp{H}$。
 \begin{enumerate}[label=(\roman*)]
   \item 孪生关系是 $V(H)$ 上的等价关系。单点集 $\{v\}$ 成功当且仅当 $v$ 在 $G$ 中非孤立；点对 $\{x, y\}$ 成功当且仅当 $x, y$ 在 $G$ 中均非孤立且不孪生。
-  \item $Z_G(x)$ 不单峰当且仅当 $c_2 > c_3 < c_4$。
-  \item 当 $n \le 7$ 时，$Z_G(x)$ 必单峰。
+  \item $Z_G(x)$ 非单峰当且仅当 $c_2 > c_3 < c_4$。
+  \item 当 $n \le 7$ 时 $Z_G(x)$ 必单峰；特别地，对 $5 \le n \le 7$ 有 $M(n) = 0$。
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-(i) 自反与对称显然。对互异三点 $x, y, z$，若 $x$ 与 $y$ 孪生、$y$ 与 $z$ 孪生，则三者对外部邻接完全相同，且内部边满足 $xy \in E(H) \iff xz \in E(H) \iff yz \in E(H)$，故 $x$ 与 $z$ 孪生。两非孤立点构成的白点对可发起首步当且仅当存在外部点区分二者，即不孪生；首步后余下单个非孤立点总可收尾。
+(i) 自反与对称显然。对互异三点 $x, y, z$，若 $x \sim y$ 且 $y \sim z$，则三者对外部邻接一致，且 $xy \in E(H) \iff xz \in E(H) \iff yz \in E(H)$，故 $x \sim z$。两非孤立点构成的配对能发起首步当且仅当存在外部点区分二者，即不孪生；首步后余下单个非孤立点可收尾。
 
-(ii) 由引理~\ref{lem:basic}(ii) 与命题~\ref{prop:c5c4}，系数列形如 $(1, c_1, c_2, c_3, c_4, c_5, 0, \dots, 0)$ 且 $c_4 \ge c_5 \ge 0$。若 $c_3 = 0$，则 $c_4 = c_5 = 0$；无论 $c_1 = 0$（此时 $c_2 = 0$）还是 $c_1 \ge 1$（此时 $1 = c_0 \le c_1$），序列皆单峰。若 $c_3 > 0$，则 $a = c_1$ 个非孤立点至少分入三个孪生类；跨类对数在类大小为 $a - 2, 1, 1$ 时取最小值，得 $c_2 \ge 2a - 3 \ge a = c_1 \ge 1 = c_0$。于是前段 $c_0 \le c_1 \le c_2$、尾段 $c_4 \ge c_5 \ge 0$，故非单峰当且仅当 $c_2 > c_3 < c_4$。
+(ii) 由引理~\ref{lem:basic}(ii) 与命题~\ref{prop:c5c4}，系数列为 $(1, c_1, c_2, c_3, c_4, c_5, 0, \dots, 0)$ 且 $c_4 \ge c_5 \ge 0$。若 $c_3 = 0$，则 $c_4 = c_5 = 0$，无论 $c_1 = 0$ 或 $c_1 \ge 1$ 皆单峰。若 $c_3 > 0$，则 $a = c_1$ 个非孤立点至少分入三个孪生类，跨类对数在类大小为 $a - 2, 1, 1$ 时取最小值，得 $c_2 \ge 2a - 3 \ge a = c_1 \ge 1 = c_0$。于是 $c_0 \le c_1 \le c_2$ 且 $c_4 \ge c_5 \ge 0$，故非单峰当且仅当 $c_2 > c_3 < c_4$。
 
-(iii) 当 $n \le 7$ 时，引理~\ref{lem:basic}(iii) 给出 $4 c_4 \le (n - 3) c_3 \le 4 c_3$，排除 $c_4 > c_3$。
+(iii) 当 $n \le 7$ 时，引理~\ref{lem:basic}(iii) 给出 $4 c_4 \le (n - 3) c_3 \le 4 c_3$，故 $c_4 \le c_3$ 且 $M(n) \le 0$。对 $5 \le n \le 7$，取 $H = K_5 \sqcup (n - 5)K_1$ 有 $\Delta(H) = 4$、$c_3 = c_4 = 0$ 与 $c_2 \ge 0$，故 $M(n) = 0$。
 \end{proof}
 
-\begin{lemma}[成功邻域点对图的基本下界]
+\begin{lemma}[点对图基本下界]
 \label{lem:baseline-P}
-令 $P$ 为以 $V(H)$ 为顶点集、以所有成功且包含于 $H$ 某开邻域中的点对为边的简单图，记 $p = |E(P)|$。则 $\Delta(P) \le 12$，且
+记 $P$ 为顶点集 $V(H)$ 上以所有成功且包含于 $H$ 某开邻域的点对为边的简单图，$p = |E(P)|$。则 $\Delta(P) \le 12$，且
 \[
   c_3 \ge (n - 5) p - \sum_{v \in V(H)} \binom{\deg_P(v)}{2} \ge (n - 16) p.
 \]
 \end{lemma}
 
 \begin{proof}
-每点在 $H$ 中至多有 $4$ 个邻点，每个邻点至多再连 $3$ 个其他点，故 $\Delta(P) \le 12$。对每条边 $e \in E(P)$ 固定一个中心 $u_e$，加入 $N_H[u_e]$ 外的任意点得至少 $n - 5$ 个成功三元集。不同边生成同一三元集必交于一点且并集唯一，两项容斥 $\mathbf{1}_{a > 0} \ge a - \binom{a}{2}$（$0 \le a \le 3$）即得。
+每点在 $H$ 中至多 $4$ 个邻点，各再连至多 $3$ 点，故 $\Delta(P) \le 12$。对每条边 $e \in E(P)$ 固定一个中心 $u_e$，加入 $N_H[u_e]$ 外任意点得至少 $n - 5$ 个成功三元集。不同边生成同一三元集必共顶点且并集唯一，利用 $\mathbf{1}_{a > 0} \ge a - \binom{a}{2}$（$0 \le a \le 3$）求和即得。
 \end{proof}
 
-\section{$45$ 阶见证族与 Lean~4 形式化核验}
+\section{\texorpdfstring{$45$}{45} 阶构造与 Lean~4 验证}
 \label{sec:witness}
 
-\subsection{六点树的非入射二部核心}
+\subsection{\texorpdfstring{$11$}{11} 阶二部核心与最优外部填充}
 
-令 $X = \{0, 5, 6, 7, 8, 9\}$，在 $X$ 上取 $6$ 阶树 $T$，其五条边依次为
+令 $X = \{0, 5, 6, 7, 8, 9\}$，在 $X$ 上取 $6$ 阶树 $T$，五条边依次为
 \[
-  e_1 = \{8,9\},\quad e_2 = \{6,7\},\quad e_3 = \{5,9\},\quad e_4 = \{7,8\},\quad e_5 = \{0,9\}.
+  e_1 = \{8,9\},\quad e_2 = \{6,7\},\quad e_3 = \{5,9\},\quad e_4 = \{7,8\},\quad e_5 = \{0,9\},
 \]
-（即在点 $9$ 上挂接臂长为 $1, 1, 3$ 的唯一 $6$ 阶树。）以 $Y = \{1, 2, 3, 4, 10\}$ 依次标号这五条树边，构造 $11$ 阶二部图 $D$：
+即在顶点 $9$ 上挂接臂长为 $1, 1, 3$ 的唯一 $6$ 阶树。以 $Y = \{1, 2, 3, 4, 10\}$ 依次标号这五条边，定义 $11$ 阶二部非入射图 $D$：
 \[
   xy \in E(D) \iff x \notin e_y \qquad (x \in X,\ y \in Y).
 \]
-于是每个 $y \in Y$ 在 $D$ 中度为 $4$，每个 $x \in X$ 度为 $5 - \deg_T(x) \le 4$（顶点 $0,5,6,7,8,9$ 的度依次为 $4,4,4,3,3,2$）。对任意 $m \ge 0$，定义 $m$ 点外部最优填充 $R_m$ 为 $\lfloor m/3 \rfloor$ 条不交的 $P_3$，余 $1$ 点补 $K_1$，余 $2$ 点补 $K_2$。令 $H^{(m)} = D \sqcup R_m$（阶数 $n = 11 + m$），$G^{(m)} = \comp{H^{(m)}}$。显然 $\Delta(H^{(m)}) = 4$。
+每个 $y \in Y$ 在 $D$ 中度为 $4$，每个 $x \in X$ 度为 $5 - \deg_T(x) \le 4$（$0,5,6,7,8,9$ 的度依次为 $4,4,4,3,3,2$）。对 $m \ge 0$，令 $R_m$ 为 $\lfloor m/3 \rfloor$ 条不交的 $P_3$，余 $1$ 点补 $K_1$，余 $2$ 点补 $K_2$；记 $H^{(m)} = D \sqcup R_m$（阶数 $n = 11 + m$），$G^{(m)} = \comp{H^{(m)}}$，则 $\Delta(H^{(m)}) = 4$。
 
-\begin{theorem}[见证族的精确多项式]
+\begin{theorem}[图族 $G^{(m)}$ 的精确零强制多项式]
 \label{thm:witness}
 对任意 $m \ge 0$ 与 $n = 11 + m$，$G^{(m)} = \comp{D \sqcup R_m}$ 的零强制系数为
 \[
@@ -253,9 +258,9 @@ $46 \le n \le 51$ 极值与 $112$ 类分类 & C++20/Python + 二分/非二分交
 \end{theorem}
 
 \begin{proof}
-先考察核心 $D$ 内的强制。若白集 $W \subseteq X$ 且 $2 \le |W| \le 5$，由树 $T$ 的连通性必存在跨越 $W$ 与 $X \setminus W$ 的树边 $y \in Y$，该 $y$ 在 $\comp{D}$ 中强制其落于 $W$ 内的端点；若 $W \subseteq Y$ 且 $2 \le |W| \le 5$，所选树边构成非空森林，取其一片叶子 $x \in X$ 即可强制关联的唯一白边。对跨侧点对 $\{x, y\}$，因 $\deg_D(y) = 4$，任取 $x' \in N_D(y) \setminus \{x\}$ 即可强制 $x$。故核心全部 $55$ 对均能缩至至多一白点。
+先考察 $\comp{D}$ 内的施力。对 $W \subseteq X$（$2 \le |W| \le 5$），由 $T$ 连通必存在跨越 $W$ 与 $X \setminus W$ 的树边 $y \in Y$，$y$ 在 $\comp{D}$ 中强制其落于 $W$ 的端点。对 $W \subseteq Y$（$2 \le |W| \le 5$），所选树边构成非空森林，取其一片叶子 $x \in X$ 可强制唯一关联白边。对跨侧点对 $\{x, y\}$，因 $\deg_D(y) = 4$，任取 $x' \in N_D(y) \setminus \{x\}$ 即可强制 $x$。故 $D$ 中全部 $55$ 对均可缩至至多一白点。
 
-因 $D$ 为二部图，任何开邻域全在同侧。对 $W \subseteq X$，中心数 $z(W)$ 等于 $X \setminus W$ 上 $T$ 的诱导边数；对 $W \subseteq Y$，$z(W)$ 等于未被所选树边覆盖的 $X$ 顶点数，手算统计见表~\ref{tab:centers}。
+由于 $D$ 为二部图，开邻域均在同侧。对 $W \subseteq X$，中心数 $z(W)$ 为 $X \setminus W$ 上 $T$ 的诱导边数；对 $W \subseteq Y$，$z(W)$ 为未被所选边覆盖的 $X$ 顶点数，统计见表~\ref{tab:centers}。
 
 \begin{table}[ht]
 \centering
@@ -276,133 +281,174 @@ $Y$ & $4$ & $2$ & $3$ & $0$ & $0$ \\
 \label{tab:centers}
 \end{table}
 
-若 $W \subseteq V(D)$ 跨侧且 $|W| = j \ge 3$，首步后必余下落在某开邻域中的同侧 $j - 1$ 点，故 $W$ 必为同侧 $j - 1$ 点加对侧一点 $w$，且成功当且仅当该 $(j-1)$ 元集存在异于 $w$ 的中心（多中心时对侧任一点均可，单中心时扣去该中心本身）。合计核心内计数得
+跨侧子集 $W \subseteq V(D)$（$|W| = j \ge 3$）首步后须余下同侧 $j - 1$ 点，故必为同侧 $j - 1$ 点加对侧一点 $w$，且成功当且仅当该 $(j-1)$ 元集存在异于 $w$ 的中心。汇总得
 \begin{align*}
   a_3 &= (20 + 10) + (14 \cdot 5 - 2) + 10 \cdot 6 = 158,\\
   a_4 &= (15 + 5) + (15 \cdot 5 - 10) + (10 \cdot 6 - 6) = 139,\\
   a_5 &= (6 + 1) + (5 \cdot 5 - 5) + (3 \cdot 6 - 3) = 42,
 \end{align*}
-以及包含于至少一个开邻域中的成功集个数 $b_2 = 24, b_3 = 25, b_4 = 8$。
+以及包含于至少一个开邻域中的成功集数 $b_2 = 24, b_3 = 25, b_4 = 8$。
 
-在全图 $H^{(m)} = D \sqcup R_m$ 中，$R_m$ 的孪生对恰为各 $P_3$ 的叶子对及可能存在的 $K_2$，共 $\lfloor (m+1)/3 \rfloor$ 对，给出 $c_2$。对 $j \ge 3$，外部 $R_m$ 中唯一度 $\ge 2$ 的点是 $P_3$ 的中心，其开邻域为不能成功的孪生叶子对，故任何成功 $j$ 元集不能由外部点发起首步。于是外部白点至多一个：$0$ 个外部点对应 $a_j$，$1$ 个外部点对应 $m b_{j-1}$。结合引理~\ref{lem:basic}(ii) 证毕。
+在 $H^{(m)} = D \sqcup R_m$ 中，孪生对恰为各 $P_3$ 的叶子对及可能存在的 $K_2$，共 $\lfloor (m+1)/3 \rfloor$ 对，给出 $c_2$。对 $j \ge 3$，$R_m$ 中唯一度不小于 $2$ 的顶点为 $P_3$ 的中心，其开邻域为不能成功的孪生叶子对，故外部顶点无法发起有效首步。因此外部白点至多一个：$0$ 个外部白点对应 $a_j$，$1$ 个对应 $m b_{j-1}$。结合引理~\ref{lem:basic}(ii) 证毕。
 \end{proof}
 
-\begin{remark}[在全部 $6$ 阶树中的唯一性]
-\texttt{components/TREE.md} 将上述闭式通式推广到全部 $6$ 阶树乃至允许重边的 $2991$ 个五边多重集，证明只有臂长为 $(1,1,3)$ 的这棵树满足 $q > p$（从而能产生 $c_4 > c_3$）。
+\begin{remark}[$6$ 阶树族中的唯一性]
+\texttt{components/TREE.md} 给出了全部 $6$ 阶树及允许重边的 $2{,}991$ 个覆盖五边多重集的闭式计数，只有臂长为 $(1,1,3)$ 的树满足 $b_3 > b_2$。
 \end{remark}
 
-\begin{corollary}[上界 $f(4) \le 45$ 与逐阶谷深下界]
+\begin{corollary}[上界 $f(4) \le 45$ 与 $M(n)$ 下界]
 \label{cor:upper}
 取 $m = 34$（$n = 45$），$H_{45} = D \sqcup 11 P_3 \sqcup K_1$ 给出
 \[
   Z_{G_{45}}(x) = x^{45} + 45x^{44} + 979x^{43} + 974x^{42} + 989x^{41} + 314x^{40},
 \]
-谷深为 $\min(5, 15) = 5$，得 $f(4) \le 45$。对 $46 \le n \le 51$，$c_4 - c_3 = n - 30 < c_2 - c_3$，得 $M(n) \ge n - 30$；对 $8 \le n \le 44$，取 $K_5 \sqcup (n - 5)K_1$ 得 $M(n) \ge 0$。
+谷深为 $\min(5, 15) = 5$，得 $f(4) \le 45$。对任意 $m \ge 34$（$n = 11 + m \ge 45$），$c_4 - c_3 = m - 19 \ge 15 > 0$，而 $c_2 - c_3$ 在 $m = 34$ 处为 $5$，每增加 $1$ 时增量为 $(11 + m) - (\lfloor(m+2)/3\rfloor - \lfloor(m+1)/3\rfloor) - 24 \ge m - 14 \ge 20 > 0$，故对所有 $n \ge 45$ 均有反例。特别地，对 $46 \le n \le 51$，$c_2 - c_3 \ge 17 > m - 19 = n - 30$，得 $M(n) \ge n - 30$。对 $8 \le n \le 44$，取 $H = K_5 \sqcup (n - 5)K_1$ 有 $c_3 = c_4 = 0$ 与 $c_2 > 0$，得 $M(n) \ge 0$。
 \end{corollary}
 
-\subsection{独立 Lean~4 形式化核验}
+\subsection{Lean~4 形式化验证}
 
-定理~\ref{thm:lean} 在 \texttt{lean/ZF4/} 下实现（零 Mathlib，Lean~4.37.1 编译约 $8$ 秒）：\texttt{ZF4/Basic.lean} 给出简单图、补图、最大度、标准零强制 `ForceStep`/`CanForce`、双射基数 `HasCard`、单峰性及通用引理；\texttt{ZF4/Core11.lean} 构造核心 $D$ 并在内核中精确验证 $(a_3,a_4,a_5)=(158,139,42)$ 与 $(b_2,b_3,b_4)=(24,25,8)$；\texttt{ZF4/Witness45.lean} 构造 $H_{45}$，逐边证明与 \texttt{search/witness45.json} 的全部 $42$ 条边一致（\texttt{H45\_matches\_witness45Edges}），并推出 \texttt{witness45\_exact\_poly} 与 \texttt{exists\_non\_unimodal\_maxDeg4\_45}。同时，正向穷尽全部 $1{,}221{,}759$ 个五元集的 \texttt{audit/check45.py} 与逆向生成的 \texttt{search/witness.py} 亦完全吻合。
+定理~\ref{thm:lean} 在 \texttt{lean/ZF4/} 中无外部依赖地实现，Lean~4.37.1 全量编译耗时约 $8$ 秒：
+\begin{itemize}
+  \item \texttt{ZF4/Basic.lean}：定义 \texttt{SimpleGraph}、\texttt{compl}、\texttt{deg}、\texttt{maxDeg}、\texttt{ForceStep}、\texttt{CanForce}、\texttt{HasCard}、\texttt{zfPolyCoeff} 与 \texttt{Unimodal}，证明向下封闭、$|W| > \Delta(H) + 1 \implies \neg\texttt{CanForce}$ 与点对的孪生刻画。
+  \item \texttt{ZF4/Core11.lean}：构造 $D$，刻画 \texttt{CoreReducible} 与 \texttt{CoreInNbhd}，在 \texttt{Fin 64} 与 \texttt{Fin 32} 上验证 $(a_3,a_4,a_5) = (158,139,42)$ 与 $(b_2,b_3,b_4) = (24,25,8)$。
+  \item \texttt{ZF4/Witness45.lean}：构造 $H_{45}$，逐边证明与 \texttt{search/witness45.json} 的 $42$ 条边一致（\texttt{H45\_matches\_witness45Edges}），推出 \texttt{witness45\_exact\_poly} 与 \texttt{exists\_non\_unimodal\_maxDeg4\_45}。
+\end{itemize}
+此外，正向穷尽全部 $\binom{45}{j}$（$j \le 5$，含 $1{,}221{,}759$ 个五元集）的 \texttt{audit/check45.py} 与逆向生成的 \texttt{search/witness.py} 给出相同系数。
 
 \section{分量分解与点对图不等式}
 \label{sec:decomp}
 
-以下各节设 $8 \le n \le 51$ 且 $\Delta(H) \le 4$，于是 $\delta(G) \ge 3 > 0$，$G$ 无孤立点。固定 $H$ 的非平凡连通分量 $D$（阶 $k \ge 2$），记 $a_j(D)$ 为在 $\comp{D}$ 内可缩至至多一白点的 $j$ 元集数，$b_j(D)$ 为其中包含于某开邻域的集合数。记 $P_D, Q_D$ 分别为 $D$ 内的成功邻域点对图与三元集族，并置
-\[
-  \tau_D = \binom{k}{2} - a_2(D),\quad p_D = b_2(D),\quad q_D = b_3(D),\quad
-  A_D = a_3(D) + (n - k)p_D,\quad B_D = a_4(D) + (n - k)q_D.
-\]
+第~\ref{sec:decomp}--\ref{sec:classification}~节设 $8 \le n \le 51$ 且 $\Delta(H) \le 4$，故 $\delta(G) \ge 3$，$G$ 无孤立点。
 
-\begin{proposition}[连通分量分解与外部最优填充界]
+\subsection{连通分量分解与外部最优成本}
+
+固定 $H$ 的非平凡连通分量 $C$（阶 $k = |V(C)| \ge 2$），记 $a_j(C)$ 为在 $\comp{C}$ 内可缩至至多一白点的 $j$ 元集数，$b_j(C)$ 为其中包含于某开邻域 $N_C(u)$ 的集合数。记 $P_C, Q_C$ 分别为 $C$ 的成功邻域点对图与三元集族，并设
+\begin{align*}
+  \tau_C &= \binom{k}{2} - a_2(C), & p_C &= |E(P_C)| = b_2(C), & q_C &= |Q_C| = b_3(C),\\
+  A_C &= a_3(C) + (n - k)p_C, & B_C &= a_4(C) + (n - k)q_C.
+\end{align*}
+
+\begin{proposition}[连通分量分解]
 \label{prop:decomp}
-设 $H$ 有 $r_0$ 个孤立点，则
-\[
-  c_2 = \binom{n}{2} - \binom{r_0}{2} - \sum_D \tau_D,\quad
-  c_3 = \sum_D A_D,\quad c_4 = \sum_D B_D,\quad
-  c_5 = \sum_D \bigl(a_5(D) + (n - k_D)b_4(D)\bigr).
-\]
-进一步地，对每个非平凡连通分量 $D$（阶 $k$），有
+设 $H$ 有 $r$ 个孤立点及非平凡连通分量 $C_1, \dots, C_t$，则
+\begin{align*}
+  c_2 &= \binom{n}{2} - \binom{r}{2} - \sum_{i=1}^{t} \tau_{C_i}, &
+  c_3 &= \sum_{i=1}^{t} A_{C_i},\\
+  c_4 &= \sum_{i=1}^{t} B_{C_i}, &
+  c_5 &= \sum_{i=1}^{t} \bigl(a_5(C_i) + (n - |V(C_i)|)\, b_4(C_i)\bigr).
+\end{align*}
+\end{proposition}
+
+\begin{proof}
+跨分量点对当且仅当两端均孤立才孪生，给出 $c_2$。对 $j \ge 3$，首步施力者所在分量 $C$ 含至少 $j - 1 \ge 2$ 个白点，由 $j - 1 > j/2$ 知该分量唯一。若 $W \subseteq V(C)$，其余分量顶点在 $C$ 内尚留至少两白点时不能施力，而最后单个白点在 $G$ 中总可染蓝，故计数为 $a_j(C)$。若 $W$ 恰有一点 $x \notin V(C)$，则 $x$ 须先被强制，余集恰计入 $b_{j-1}(C)$。
+\end{proof}
+
+\begin{proposition}[外部最优填充界]
+\label{prop:packing}
+对每个非平凡连通分量 $C$（阶 $k$），有
 \begin{equation}
 \label{eq:packing}
-  c_2 - c_3 \le \binom{n}{2} - \tau_D - A_D - \left\lfloor \frac{n - k + 1}{3} \right\rfloor,
+  c_2 - c_3 \le \binom{n}{2} - \tau_C - A_C - \left\lfloor \frac{n - k + 1}{3} \right\rfloor,
 \end{equation}
-取外部 $R_{n-k}$ 达到等号。因而若谷深超过非负整数 $m_n$，则每个正贡献分量（$B_D > A_D$）必满足
+当 $H \setminus C \cong R_{n-k}$ 时取等。因而若谷深超过非负整数 $\mu_n$，则每个正贡献分量（$B_C > A_C$）必满足
 \begin{equation}
 \label{eq:pos-comp}
-  B_D > A_D \qquad\text{且}\qquad A_D + \left\lfloor \frac{n - k + 1}{3} \right\rfloor < \binom{n}{2} - m_n.
+  B_C > A_C \qquad\text{且}\qquad A_C + \left\lfloor \frac{n - k + 1}{3} \right\rfloor < \binom{n}{2} - \mu_n.
 \end{equation}
 \end{proposition}
 
 \begin{proof}
-跨分量点对当且仅当两端均孤立才孪生。对 $j \ge 3$，首步施力者所在分量含至少 $j - 1 \ge 2$ 个白点，占严格多数因而唯一，得分解公式。在另一非平凡分量 $F$（阶 $s$）中，连结所有有公共邻点的不同顶点得到偶长游走可达图，其连通支至多两支，故至少有 $s - 2$ 条边，每条边或计入 $\tau_F$ 或计入 $p_F$。因此 $\tau_F + A_F \ge \tau_F + p_F \ge s - 2 \ge s/3$（$s \ge 3$），$s = 2$ 时 $\tau_F = 1$，孤立点满足 $\binom{r_0}{2} \ge (r_0 - 1)/3$。累加取上整即得~\eqref{eq:packing} 与~\eqref{eq:pos-comp}。
+在另一非平凡分量 $F$（阶 $s$）中，连结有公共邻点的不同顶点得偶长游走可达图，其连通支至多两支，故至少有 $s - 2$ 条边，每条或计入 $\tau_F$ 或计入 $p_F$。因 $F \neq C$ 时 $n - s \ge k \ge 2$，有 $\tau_F + A_F \ge \tau_F + p_F \ge s - 2 \ge s/3$（$s \ge 3$），$s = 2$ 时 $\tau_F = 1 \ge 2/3$，孤立点满足 $\binom{r}{2} \ge (r - 1)/3$。累加取上整得~\eqref{eq:packing}，舍去 $\tau_C \ge 0$ 得~\eqref{eq:pos-comp}。
 \end{proof}
 
 \begin{lemma}[点对图 $P$ 的支数]
 \label{lem:P-comp}
-若连通分量 $D$ 满足 $p_D > 0$，则 $P_D$ 无孤立点且有 $1$ 支或 $2$ 支；恰有 $2$ 支（即二部两侧）当且仅当 $D$ 为二部图。特别地，$k \le p_D + 2$。
+若连通分量 $C$（阶 $k$）满足 $p = |E(P_C)| > 0$，则 $P_C$ 无孤立点且有 $1$ 支或 $2$ 支；恰有 $2$ 支（即二部两侧）当且仅当 $C$ 为二部图。特别地，$k \le p + 2$。
 \end{lemma}
 
 \begin{proof}
-若 $v$ 在 $P_D$ 中孤立，设 $T$ 为其孪生类，则每个 $u \in N_D(v)$ 满足 $N_D(u) \subseteq T$，由连通性迫使 $D$ 为完全图或完全二部图，与 $p_D > 0$ 矛盾。公共邻点图删去孪生边得到 $P_D$，因孪生两端在 $P_D$ 中有相同非空邻域，删边不改变连通性，故 $P_D$ 与偶长游走可达图同支。
+若 $v$ 在 $P_C$ 中孤立，设其孪生类为 $T$，则对每个 $u \in N_C(v)$ 有 $N_C(u) \subseteq T$。若 $T$ 含边则 $C = T$ 为完全图；若 $T$ 独立则 $C$ 为 $T$ 与 $N_C(v)$ 间的完全二部图；两种情形均有 $p = 0$，矛盾。从公共邻点图删去孪生边得 $P_C$，因孪生两端在 $P_C$ 中有相同非空邻域，删边不破坏连通性，故 $P_C$ 与偶长游走可达图同支，由此得 $p \ge k - 2$。
 \end{proof}
 
-固定分量 $D$（$p > 0$），记 $d_v = \deg_P(v)$，$W = \sum_v \binom{d_v}{2}$，$t$ 为 $P$ 中三角形数，$q_e = |\{U \in Q : e \subset U\}|$。
+\subsection{强化的点对图不等式}
 
-\begin{proposition}[强化的点对图不等式]
+固定分量 $C$（$p = |E(P_C)| > 0$），记 $P = P_C, Q = Q_C, d_v = \deg_P(v), W_P = \sum_{v \in V(C)} \binom{d_v}{2}$，$t$ 为 $P$ 中三角形数，$q_e = |\{U \in Q : e \subset U\}|$。则 $t \ge q$ 且 $\sum_{e \in E(P)} q_e = 3q$。
+
+\begin{proposition}[点对图不等式]
 \label{prop:pair-bounds}
-对任一满足 $p > 0$ 的连通分量 $D$，成立：
+对任一满足 $p > 0$ 的连通分量 $C$，成立：
 \begin{align}
-  3A &\ge \alpha(n)\, p, \qquad \alpha(n) := \max\{n - 5,\, 2n - 21,\, 3n - 48\}, \label{eq:coarse}\\
-  A &\ge (n - 4)p - W + t + q \ge (n - 4)p - W + 2q, \label{eq:A-strong}\\
-  B &\le (n - 3)q - \frac{1}{2} \sum_{e \in E(P)} \binom{q_e}{2}, \label{eq:B-strong}\\
+  3 A_C &\ge \alpha(n)\, p, \qquad \alpha(n) := \max\{n - 5,\, 2n - 21,\, 3n - 48\}, \label{eq:coarse}\\
+  A_C &\ge (n - 4)p - W_P + t + q \ge (n - 4)p - W_P + 2q, \label{eq:A-strong}\\
+  B_C &\le (n - 3)q - \frac{1}{2} \sum_{e \in E(P)} \binom{q_e}{2}, \label{eq:B-strong}\\
   3q &\le 4p. \label{eq:ratio}
 \end{align}
 \end{proposition}
 
 \begin{proof}
-\eqref{eq:coarse} 由三种容斥权重 $a/3, (2a-\binom{a}{2})/3, a-\binom{a}{2} \le 1$（$0 \le a \le 3$）及 $W \le 11p$ 得来。
-对~\eqref{eq:A-strong}，记 $F$ 为含至少一条 $P$ 边却失败的三元集数，精确容斥得 $A = (n - 2)p - W + t - F$。对 $e \in E(P)$ 记中心数 $\lambda_e \in \{1,2,3\}$，失败扩张点数 $b_e \le 3$（其中 $r \le \min(\lambda_e, b_e)$ 个自身是中心），位置计数得 $q_e \le 2\lambda_e - \lambda_e b_e + r$，即 $b_e = 0,1,2,3$ 时一般有 $q_e \le 6,4,2,0$，$\lambda_e = 1$ 时有 $q_e \le 2,2,1,0$。落在某开邻域中的失败三元集必含至少两条 $P$ 边（由孪生传递性）；不在任何开邻域中者必为单中心边与其唯一中心的并集，每条 $\lambda_e = 1$ 边至多一次。故 $F \le \sum_e \frac{b_e + \mathbf{1}_{\lambda_e = 1}}{2} \le \sum_e (2 - q_e/3) = 2p - q$，代入即得~\eqref{eq:A-strong}。
-对~\eqref{eq:B-strong}，按每个四元集所含 $Q$ 成员数 $a \in \{0,\dots,4\}$ 使用 $\mathbf{1}_{a>0} \le a - \frac{1}{2}\binom{a}{2}$ 并求和即得。
-对~\eqref{eq:ratio}，含 $v$ 的 $Q$ 成员数 $h_v \le \min\{\binom{d_v}{2}, 12\} \le 2d_v$，求和得 $3q \le 4p$（在 $\Z/7 \sqcup \Z/7$ 上 Fano 平面补二部图处取等，$p=42, q=56$）。
+\emph{式~\eqref{eq:coarse}。} 由引理~\ref{lem:baseline-P} 的固定中心扩张及三种容斥权重 $a/3, (2a-\binom{a}{2})/3, a-\binom{a}{2} \le 1$（$0 \le a \le 3$），结合 $W_P \le 11p$ 即得。
+
+\emph{式~\eqref{eq:A-strong}。} 记 $F$ 为 $V(H)$ 中含至少一条 $P$ 边却失败的三元集数，三项容斥给出恒等式 $A_C = (n - 2)p - W_P + t - F$。对 $e \in E(P)$ 记中心数 $\lambda_e \in \{1,2,3\}$，失败扩张点数 $b_e \le 3$（其中 $s_e \le \min(\lambda_e, b_e)$ 个自身为中心），位置计数得 $q_e \le 2\lambda_e - \lambda_e b_e + s_e$，即 $b_e = 0,1,2,3$ 时一般有 $q_e \le 6,4,2,0$，$\lambda_e = 1$ 时有 $q_e \le 2,2,1,0$。将 $F$ 拆为落于某开邻域内的 $F_1$ 与不落于任何开邻域的 $F_2$：由孪生传递性，$F_1$ 中每个三元集至少含两条 $P$ 边；$F_2$ 中含 $e$ 的三元集必满足 $\lambda_e = 1$ 且第三点为 $e$ 的唯一中心。相应拆写 $b_e = b_e^{(1)} + b_e^{(2)}$，有 $2F_1 \le \sum_e b_e^{(1)}$ 与 $2F_2 \le \sum_e (b_e^{(2)} + \mathbf{1}_{\lambda_e = 1})$，于是
+\[
+  F \le \sum_{e \in E(P)} \frac{b_e + \mathbf{1}_{\lambda_e = 1}}{2}
+    \le \sum_{e \in E(P)} \left(2 - \frac{q_e}{3}\right) = 2p - q,
+\]
+代入 $A_C = (n - 2)p - W_P + t - F$ 得~\eqref{eq:A-strong}。
+
+\emph{式~\eqref{eq:B-strong}。} 对 $V(H)$ 的全体四元子集 $W$ 按其含有的 $Q$ 成员数 $a_W \in \{0,\dots,4\}$ 使用 $\mathbf{1}_{a_W > 0} \le a_W - \frac{1}{2}\binom{a_W}{2}$ 并求和，因 $\sum_W a_W = (n - 3)q$ 且 $\sum_W \binom{a_W}{2} = \sum_{e \in E(P)} \binom{q_e}{2}$，即得~\eqref{eq:B-strong}。
+
+\emph{式~\eqref{eq:ratio}。} 记 $h_v = |\{U \in Q : v \in U\}|$，则 $h_v \le \min\{\binom{d_v}{2}, 12\} \le 2d_v$，求和得 $3q = \sum_v h_v \le 4p$。
 \end{proof}
 
-若某支有 $u$ 个 $Q$ 成员且至多 $m$ 条边可有 $q_e > 0$，凸性给出 $\sum \binom{q_e}{2} \ge L(3u, m) := m \binom{\lfloor 3u/m \rfloor}{2} + (3u \bmod m)\lfloor 3u/m \rfloor$（$u=0$ 时取 $0$）。
+\begin{remark}[$3q \le 4p$ 的锐性]
+$\Z/7 \sqcup \Z/7$ 上的 $14$ 阶 $4$-正则 Fano 平面非关联二部图（左点 $i$ 连向除 $i, i+1, i+3$ 外的四个右点，见~\cite{Destopirow2026}）满足 $p = 42, q = 56$，使 $3q = 4p$ 取等。一般取等条件见 \texttt{proof/bounds/README.md}。
+\end{remark}
 
-\section{大分量（$k \ge 14$）的圈秩界与整数动态规划}
+若 $P$ 的一支有 $u$ 个 $Q$ 成员且至多 $m'$ 条边可有 $q_e > 0$，凸性给出 $\sum \binom{q_e}{2} \ge L(3u, m') := m' \binom{\lfloor 3u/m' \rfloor}{2} + (3u \bmod m')\lfloor 3u/m' \rfloor$（$u=0$ 时取 $0$）。
+
+\section{大分量（\texorpdfstring{$k \ge 14$}{k >= 14}）的圈秩界与整数动态规划}
 \label{sec:cycle-rank}
 
-对圈秩为 $r = e - s + c = \binom{z}{2} + b$（$z \ge 1, 0 \le b < z$）的图，令 $K(r) = \binom{z}{3} + \binom{b}{2}$，$T(r) = r + K(r)$。
+\subsection{圈秩三角形上界}
 
-\begin{lemma}[给定圈秩的三角形上界]
+设图的圈秩为 $\nu = e - s + c = \binom{z}{2} + b$（$z \ge 1, 0 \le b < z$），令 $K(\nu) = \binom{z}{3} + \binom{b}{2}$，$T(\nu) = \nu + K(\nu)$。
+
+\begin{lemma}[圈秩三角形界]
 \label{lem:cycle-rank}
-任意圈秩为 $r$ 的简单图至多含 $T(r)$ 个三角形。
+任意圈秩为 $\nu$ 的简单图至多含 $T(\nu)$ 个三角形。
 \end{lemma}
 
 \begin{proof}
-对非孤立点数归纳。删去孤立点后取最小度点 $v$（度 $d \ge 1$），设删去 $v$ 使所在分量裂成 $h$ 块，邻点数为 $d_1, \dots, d_h \ge 1$。圈秩下降 $a = d - h$，丢失三角形数至多 $\sum \binom{d_j}{2} \le \binom{a+1}{2}$。当 $d \ge 2$ 时，该分量圈秩至少 $\binom{d}{2}$，故 $a \le d - 1 \le z - 1$。展开得 $K(r) - K(r - a) - \binom{a}{2}$ 在 $a \le b$ 时为 $a(b - a)$、在 $a > b$ 时为 $(a - b)(z - 1 - a)$，均非负，从而 $T(r) - T(r - a) \ge \binom{a+1}{2}$。
+对非孤立点数归纳。删去孤立点后取最小度点 $v$（度 $d \ge 1$），设删去 $v$ 使所在分量裂成 $h \ge 1$ 块，邻点数为 $d_1, \dots, d_h \ge 1$。圈秩下降 $a = d - h \ge 0$，丢失三角形至多 $\sum \binom{d_j}{2} \le \binom{a+1}{2}$。当 $d \ge 2$ 时，该分量圈秩至少 $\binom{d}{2}$，故 $a \le d - 1 \le z - 1$。展开得 $K(\nu) - K(\nu - a) - \binom{a}{2}$ 在 $a \le b$ 时为 $a(b - a)$、在 $a > b$ 时为 $(a - b)(z - 1 - a)$，皆非负，从而 $T(\nu) - T(\nu - a) \ge \binom{a+1}{2}$。
 \end{proof}
 
-对 $P$ 的每一支 $(s, e)$，\texttt{proof/branches.cpp} 枚举所有满足 $1 \le d_i \le \min(12, s - 1)$ 与 Erd\H{o}s--Gallai 前缀条件的非增分拆。设叶点数为 $\ell$，度 $d_i \ge 2$ 的点至少有 $l_i = \max(0, d_i + 1 - s + \ell)$ 个叶邻点，故 $h_i \le U_i := \min(\binom{d_i}{2}, 12 - 3\lceil l_i/3\rceil)$ 且 $0 \le u \le \min(T(e-s+1), \lfloor \sum_i U_i/3 \rfloor)$。对每个 $(s, e, u)$ 记录最大值 $W_s = \sum \binom{d_i}{2}$ 与 $J_s = 2W_s - L(3u, e - \ell)$，按单支与二部双支（要求 $4x \ge k - 1$、$0 \le f \le 4y$、$0 \le q - f \le 4x$）组合取最大 $\widehat{W}, \widehat{J}$，检验
+\subsection{\texorpdfstring{$k \ge 14$}{k >= 14} 的分支度序列动态规划}
+
+对 $P$ 的每一支 $(s, e)$，\texttt{proof/branches.cpp} 枚举所有满足 $1 \le d_i \le \min(12, s - 1)$ 与 Erd\H{o}s--Gallai 前缀条件的非增分拆。设叶点数为 $\ell$，度 $d_i \ge 2$ 的点至少有 $l_i = \max(0, d_i + 1 - s + \ell)$ 个叶邻点。每条不在三角形中的 $P$ 边之 $H$-中心不贡献含端点的 $Q$ 成员且至多覆盖三条叶邻边，故 $h_i \le U_i := \min(\binom{d_i}{2}, 12 - 3\lceil l_i/3\rceil)$ 且 $0 \le u \le \min(T(e-s+1), \lfloor \sum_i U_i/3 \rfloor)$。对每个 $(s, e, u)$ 记录最大值 $W_s = \sum \binom{d_i}{2}$ 与 $J_s = 2W_s - L(3u, e - \ell)$（$s = 2$ 时 $L = 0$）。对单支及二部双支 $(x, e, q_1), (y, p-e, q-q_1)$（要求 $4x \ge k - 1$、$0 \le q_1 \le 4y$、$0 \le q - q_1 \le 4x$）分别取最大 $\widehat{W}_P, \widehat{J}$，检验
 \[
-  A_* = \max\left\{\left\lceil \frac{\alpha(n) p}{3} \right\rceil,\; (n - 4)p + 2q - \widehat{W}\right\},
+  A_* = \max\left\{\left\lceil \frac{\alpha(n) p}{3} \right\rceil,\; (n - 4)p + 2q - \widehat{W}_P\right\},
   \qquad
-  2(B - A) \le 2\bigl((n - 5)q - (n - 4)p\bigr) + \widehat{J}.
+  2(B_C - A_C) \le 2\bigl((n - 5)q - (n - 4)p\bigr) + \widehat{J}.
 \]
-全整数运行 \texttt{branches --through-51} 共检验 $6{,}032{,}641$ 个分拆与 $173{,}914$ 个组合状态：在 $14 \le n \le 45$ 留存状态数为 \textbf{$0$}；在 $46, 47, 48, 49, 50, 51$ 依次留存 $1, 3, 6, 9, 15, 22$ 个状态，全部落于窄范围
+全整数运行 \texttt{branches --through-51} 共检验 $6{,}032{,}641$ 个分拆与 $173{,}914$ 个组合状态：在 $14 \le n \le 45$ 留存状态数为 $0$；在 $46, 47, 48, 49, 50, 51$ 依次留存 $1, 3, 6, 9, 15, 22$ 个状态，全部满足
 \begin{equation}
 \label{eq:narrow}
   k \in \{14, 15\},\quad 25 \le p \le 28,\quad \max(25, p - 1) \le q \le 30,\quad A_* \ge 1000.
 \end{equation}
 
-\section{有限分量穷举与定理~\ref{thm:main} 的证明}
+\section{有限分量穷举与主定理证明}
 \label{sec:enum}
 
-位集合生成器 \texttt{components/catalog.cpp} 采用 BFS 发现顺序标号、最大度字典序极大根签名与等价后续点前缀破对称策略，覆盖全部连通图类（允许同构重复）。
+\texttt{components/catalog.cpp} 采用 BFS 发现顺序标号、最大度字典序极大根签名与等价后续点前缀破对称覆盖全部 $\Delta(C) \le 4$ 连通图（允许同构重复）。
 
 \begin{enumerate}
-  \item \textbf{$2 \le k \le 12$ 全枚举：}共得 $748{,}584$ 个统计型，与独立增点规范标号实现 \texttt{audit/enumerate.cpp} 的无标号图数及统计型逐项完全一致（表~\ref{tab:small}）。\texttt{proof/small.py} 检验表明：对 $8 \le n \le 44$ 所有正贡献分量均满足 $A_D \ge \binom{n}{2} + 4$；对 $45 \le n \le 51$，最小 $A_D$ 依次为 $974, 998, 1022, 1046, 1070, 1094, 1118$，最大 $U_D(n) := \min\{\binom{n}{2}-\tau_D-A_D-\lfloor(n-k+1)/3\rfloor,\, B_D-A_D\}$ 依次恰为 $5, 16, 17, 18, 19, 20, 21$。
-  \item \textbf{$k = 13$ 分片扫描：}利用 $A_D(n) - \binom{n}{2}$ 凹性与~\eqref{eq:coarse} 得 $p \le 31$。八分片扫描（\texttt{build/scan13.log}）覆盖全部 $828{,}694{,}757$ 条生成记录，其中 $32{,}958{,}042$ 条满足 $p \le 31$，$12{,}472{,}280$ 条通过端点筛查，在 $13 \le n \le 51$ 上满足 $B_D > A_D$ 且 $A_D < \binom{n}{2}$ 的记录为 \textbf{$0$}。
-  \item \textbf{$k \in \{14, 15\}$ 窄范围扫描：}\texttt{components/focus.cpp} 针对~\eqref{eq:narrow} 施加 $\sum \binom{d'_v}{3} < 25$ 与三组 $p$ 下界 $> 28$ 剪枝（在 $k = 12$ 对照测试中命中 $1{,}248$ 条、$50$ 个统计型及重数均与未剪枝全表完全一致），到达终态分别 $4{,}669{,}955$ 条（$k=14$）与 $35{,}093{,}942$ 条（$k=15$），符合条件者均为 \textbf{$0$}。
+  \item \textbf{$2 \le k \le 12$ 枚举：}共得 $748{,}584$ 个统计型，与独立增点规范标号实现 \texttt{audit/enumerate.cpp} 的无标号图数及统计型逐项一致（表~\ref{tab:small}）。\texttt{proof/small.py} 表明：对 $8 \le n \le 44$ 所有正贡献分量满足 $A_C \ge \binom{n}{2} + 4$；记
+  \[
+    U_C(n) := \min\left\{\binom{n}{2} - \tau_C - A_C - \left\lfloor \frac{n - k + 1}{3} \right\rfloor,\; B_C - A_C\right\},
+  \]
+  在 $45 \le n \le 51$ 上，$\min_{B_C > A_C} A_C$ 依次为 $974, 998, 1{,}022, 1{,}046, 1{,}070, 1{,}094, 1{,}118$，$\max_{B_C > A_C} U_C(n)$ 依次为 $5, 16, 17, 18, 19, 20, 21$。
+  \item \textbf{$k = 13$ 分片扫描：}对 $13$ 阶分量 $C$，$A_C(n) - \binom{n}{2}$ 关于 $n$ 凹。由~\eqref{eq:coarse} 在 $n = 13$ 得 $3 a_3(C) \ge 8 p_C$，进而 $3 A_C(51) = 3 a_3(C) + 3 \cdot 38 p_C \ge 122 p_C$，故在 $n = 13$ 或 $n = 51$ 处为负要求 $p_C \le \max\{\lfloor(3\binom{13}{2}-1)/8\rfloor, \lfloor(3\binom{51}{2}-1)/122\rfloor\} = 31$。八分片扫描（\texttt{build/scan13.log}）遍历 $828{,}694{,}757$ 条记录（$32{,}958{,}042$ 条满足 $p_C \le 31$，$12{,}472{,}280$ 条通过端点筛查），满足 $B_C > A_C$ 且 $A_C < \binom{n}{2}$ 者为 $0$。
+  \item \textbf{$k \in \{14, 15\}$ 窄范围扫描：}\texttt{components/focus.cpp} 针对~\eqref{eq:narrow} 施加 $\sum \binom{d'_v}{3} < 25$ 与三组 $p_C$ 下界大于 $28$ 的剪枝（$k = 12$ 对照测试命中 $1{,}248$ 条、$50$ 个统计型及重数均与未剪枝表一致），到达终态 $4{,}669{,}955$ 条（$k=14$）与 $35{,}093{,}942$ 条（$k=15$），符合条件者均为 $0$。
 \end{enumerate}
 
 \begin{table}[ht]
@@ -410,7 +456,7 @@ $Y$ & $4$ & $2$ & $3$ & $0$ & $0$ \\
 \small
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
-$k$ & 生成记录 & 无标号连通图 & 统计型 & $\min_{8\le n\le 44,\, B>A}(A - \binom{n}{2})$ \\
+$k$ & 生成记录 & 无标号连通图 & 统计型 & $\min_{8\le n\le 44,\, B_C>A_C}(A_C - \binom{n}{2})$ \\
 \midrule
 $2\text{--}7$ & $895$ & $461$ & $417$ & 无正贡献 \\
 $8$ & $5{,}508$ & $1{,}929$ & $1{,}604$ & $67$ \\
@@ -420,69 +466,86 @@ $11$ & $5{,}164{,}310$ & $739{,}335$ & $167{,}958$ & $4$ \\
 $12$ & $62{,}824{,}516$ & $6{,}800{,}637$ & $527{,}489$ & $115$ \\
 \bottomrule
 \end{tabular}
-\caption{$2 \le k \le 12$ 最大度不超过 $4$ 的连通分量完全枚举汇总。}
+\caption{$2 \le k \le 12$ 且 $\Delta(C) \le 4$ 的连通分量枚举汇总。}
 \label{tab:small}
 \end{table}
 
 \begin{proof}[定理~\ref{thm:main} 的证明]
-反设某 $8 \le n \le 51$ 阶图的谷深严格超过目标值 $m_n$，则必有正贡献分量且均满足~\eqref{eq:pos-comp}。第~\ref{sec:cycle-rank}~节与本节已排除全部 $k \ge 13$ 分量。对 $k \le 12$：若 $n \le 44$，表~\ref{tab:small} 直接给出 $A_D > \binom{n}{2}$，矛盾；若 $45 \le n \le 51$，每个正贡献分量皆有 $A_D \ge 974$，而 $2 \cdot 974 > \binom{51}{2}$，故正贡献分量必唯一，谷深至多 $U_D(n) \le m_n$，仍矛盾。结合推论~\ref{cor:upper} 与命题~\ref{prop:valley}(iii) 证毕。
+推论~\ref{cor:upper} 给出 $f(4) \le 45$ 与 $M(n)$ 下界，命题~\ref{prop:valley}(iii) 处理 $n \le 7$。反设某 $8 \le n \le 51$ 阶图 $H$（$\Delta(H) = 4$）的谷深超过目标值 $\mu_n$，则至少有一个正贡献分量 $C$ 且每个皆满足~\eqref{eq:pos-comp}。第~\ref{sec:cycle-rank}~节与本节排除全部 $k \ge 13$ 分量。对 $k \le 12$：若 $n \le 44$，表~\ref{tab:small} 给出 $A_C > \binom{n}{2}$，矛盾；若 $45 \le n \le 51$，每个正贡献分量皆有 $A_C \ge 974$，因 $2 \cdot 974 > \binom{51}{2}$ 知正贡献分量唯一，谷深至多 $U_C(n) \le \mu_n$，矛盾。
 \end{proof}
 
-\section{独立最小性路线与交叉审计}
+\section{独立最小性路线与交叉核验}
 \label{sec:cross}
 
-\noindent\textbf{最小性路线二（\texttt{python reproduce.py --minimum}，不依赖圈秩界与 $k = 13$ 直接扫描）。}
-详见 \texttt{proof/bounds/README.md}：(1) \texttt{proof/bounds/degree.cpp} 对 $13 \le k \le n \le 44$ 筛选 $P$ 的度序列，仅留 $1{,}923$ 条（$k=13,14,15$ 分别 $1{,}429, 468, 26$ 条，更大阶为零）；(2) \texttt{proof/shadow.cpp} 实现全部点对图得 $39{,}088$ 条记录（\texttt{proof/fastP.txt}），经 \texttt{audit/check\_P.cpp} 独立实现并规范化为完全相同的 $7{,}215$ 个 $13$ 点类与 $112$ 个 $14$ 点类（无 $15$ 点类）；(3) \texttt{proof/inspect.py} 与 \texttt{proof/bounds/extra.py} 分别利用三角形支撑集界 $B \le Y + (n-|S|)q$、二部对侧 $K_4$ 容量界及单中心失败四元集扣减排除全部 $39{,}088$ 条，独立证得强分量定理：对所有 $8 \le n \le 44$ 及所有分量 $D$，皆有 $A_D \ge \min\{\binom{n}{2}, B_D\}$。
+\noindent\textbf{路线二（\texttt{python reproduce.py --minimum}，免圈秩 DP 与 $k = 13$ 扫描，见 \texttt{proof/bounds/README.md}）：}
+(1) \texttt{proof/bounds/degree.cpp} 在 $13 \le k \le n \le 44$ 筛出 $1{,}923$ 条候选度序列（$k=13,14,15$ 分别 $1{,}429, 468, 26$ 条，更大阶为零），与 \texttt{audit/degrees.cpp} 一致；
+(2) \texttt{proof/shadow.cpp} 实现全部点对图得 $39{,}088$ 条记录（\texttt{proof/fastP.txt}），经 \texttt{audit/realize.cpp}（$38{,}611$ 条）与 \texttt{audit/check\_P.cpp} 确认规范化为相同的 $7{,}215$ 个 $13$ 点类与 $112$ 个 $14$ 点类（无 $15$ 点类）；
+(3) \texttt{proof/inspect.py} 与 \texttt{proof/bounds/extra.py} 以三角形支撑集界 $B_C \le Y + (n-|S|)q$、二部对侧 $K_4$ 容量界与单中心失败四元集扣减排除全部 $39{,}088$ 条，证得对所有 $8 \le n \le 44$ 及所有分量 $C$ 均有 $A_C \ge \min\{\binom{n}{2}, B_C\}$。
 
-此外，$46 \le n \le 51$ 的窄范围~\eqref{eq:narrow} 还按二分性独立复核：\texttt{audit/bipartite.cpp} 对二分情形枚举 $0$--$1$ 矩阵得 $14, 15$ 点在 $p=25,\dots,28$ 下的最大 $q$ 依次为 $(20,23,23,26)$ 与 $(17,20,23,23)$，全低于 $\max(25, p-1)$；\texttt{search/extension.cpp} 对非二分连通 $P$ 经阈值边上界筛至 $1{,}977$ 条度序列，实现后留存为零；\texttt{components/frontier.py} 另以支配动态规划独立核验所有分量阶 $\le 12$ 的图类。
+对 $46 \le n \le 51$ 的窄范围~\eqref{eq:narrow}，\texttt{audit/bipartite.cpp} 与 \texttt{audit/bip\_check.cpp} 对二分情形枚举 $0$--$1$ 矩阵得 $14, 15$ 阶在 $p=25,\dots,28$ 下的最大 $q$ 为 $(20,23,23,26)$ 与 $(17,20,23,23)$，皆低于 $\max(25, p-1)$；\texttt{search/extension.cpp} 对非二分连通 $P$ 筛至 $1{,}977$ 条度序列，实现后留存为零；\texttt{components/frontier.py} 另以多分量支配 DP 核验分量阶不超过 $12$ 的图类。
 
-\section{$45$ 阶全部 $112$ 个最小反例的完整分类}
+\section{\texorpdfstring{$45$}{45} 阶全部 \texorpdfstring{$112$}{112} 个最小反例的分类}
 \label{sec:classification}
 
 \begin{proof}[定理~\ref{thm:classification} 的证明]
-取 $n = 45$、$m_{45} = 0$ 重跑第~\ref{sec:cycle-rank}~节（\texttt{search/minimal.cpp}），$k \ge 14$ 仅余 $(14, 25, 25)$，已被 $k=14$ 窄范围扫描排除；$k = 13$ 亦已排除。对 $k \le 12$ 检验 $B_D > A_D$ 且 $\tau_D + A_D + \lfloor(46-k)/3\rfloor < 990$，仅余唯一统计型 $(11, 4, 0, 158, 139, 24, 25)$。\texttt{search/eleven.cpp} 导出全部 $36$ 条记录（\texttt{build/cores11.txt}），\texttt{search/classify.py} 逐一给出至核心 $D$ 的显式同构（与独立分类表 \texttt{audit/classes11.txt} 中该型计数 $1$ 一致）。
+取 $n = 45, \mu_{45} = 0$ 运行 \texttt{search/minimal.cpp}，$k \ge 14$ 仅余 $(14, 25, 25)$，已被 $k=14$ 窄范围扫描排除；$k = 13$ 亦已排除。对 $2 \le k \le 12$ 检验 $B_C > A_C$ 与 $\tau_C + A_C + \lfloor(46-k)/3\rfloor < 990$，仅余唯一统计型 $(11, 4, 0, 158, 139, 24, 25)$。\texttt{search/eleven.cpp} 导出全部 $36$ 条记录（\texttt{build/cores11.txt}），\texttt{search/classify.py} 为每条构造到核心 $D$ 的显式同构（与 \texttt{audit/classes11.txt} 中计数 $1$ 一致）。
 
-故任意 $45$ 点反例必含分量 $D$（贡献 $A_D = 974, B_D = 989$），其余 $34$ 点总成本上限为 $990 - 974 - 1 = 15$。若另有分量 $F$ 满足 $p_F > 0$，引理~\ref{lem:baseline-P} 给出 $A_F \ge (45 - 16)p_F = 29 > 15$，矛盾。故所有其余非平凡分量皆有 $p_F = 0$，由引理~\ref{lem:P-comp} 证明恰为表内 $13$ 种完全图或完全二部图 $\mathcal{I}$，对 $c_3, c_4, c_5$ 贡献全为零。因此 $H$ 构成反例当且仅当总损失 $L \le 15$（从而 $11 \le L \le 15$，系数 $(1, 45, 990 - L, 974, 989, 314)$，谷深 $16 - L$）。由连通分量多重集的同构不变性，损失为 $L$ 的非同构类数正是生成函数系数
+故任意 $45$ 阶反例必含分量 $D$（$A_D = 974, B_D = 989, a_5(D) + 34 b_4(D) = 314, \tau_D = 0$），其余 $34$ 点总成本上限为 $990 - 974 - 1 = 15$。若另有分量 $F$ 满足 $p_F > 0$，引理~\ref{lem:baseline-P} 给出 $A_F \ge (45 - 16)p_F = 29 > 15$，矛盾。故所有其余非平凡分量皆满足 $p_F = 0$，由引理~\ref{lem:P-comp} 的证明恰为 $13$ 种完全图或完全二部图 $\mathcal{I}$，对 $c_3, c_4, c_5$ 贡献全为零。从而 $H$ 为反例当且仅当总损失 $L \le 15$（必有 $11 \le L \le 15$，系数为 $(1, 45, 990 - L, 974, 989, 314)$，谷深 $16 - L$）。由于 $D$、$K_1$ 与 $\mathcal{I}$ 中 $13$ 图两两不同构，损失为 $L$ 的非同构类数等于
 \[
   [x^{34} y^L] \left( \sum_{r=0}^{34} x^r y^{\binom{r}{2}} \right) \prod_{i \in \mathcal{I}} \bigl(1 - x^{|V(F_i)|} y^{\ell(F_i)}\bigr)^{-1}.
 \]
-多重集递归、生成函数递推与全部 $112$ 张图逆向染色检验（\texttt{search/classify.py}，完整证书见 \texttt{build/minimal45.json}）一致给出谷深 $1, 2, 3, 4, 5$ 的类数分别为 $61, 32, 13, 5, 1$，合计 $112$ 类，谷深 $5$ 唯一对应 $D \sqcup 11 P_3 \sqcup K_1$。
+多重集枚举、生成函数递推与全部 $112$ 图逆向染色检验（\texttt{search/classify.py}，证书见 \texttt{build/minimal45.json}）给出谷深 $1, 2, 3, 4, 5$ 的类数分别为 $61, 32, 13, 5, 1$，共 $112$ 类，谷深 $5$ 唯一对应 $D \sqcup 11 P_3 \sqcup K_1$。
 \end{proof}
 
 \section{复现方法与开放问题}
 \label{sec:open}
 
-完整源码与证书见 \url{https://github.com/ksoliton/zf4-zero-forcing}：在 \texttt{lean/} 下运行 \texttt{lake build} 可复验定理~\ref{thm:lean}；在根目录运行 \texttt{python reproduce.py --cross} 可从头重编并交叉复算全部 C++20/Python 证据（约 $5$ 分钟）。
+源码、证书与形式化证明见 \url{https://github.com/ksoliton/zf4-zero-forcing}：在 \texttt{lean/} 下运行 \texttt{lake build} 复验定理~\ref{thm:lean}；在根目录运行 \texttt{python reproduce.py --cross} 重编并复算全部 C++20/Python 证据（$8$ 核约 $5$ 分钟）；运行 \texttt{python reproduce.py --minimum} 仅走路线二验证 $f(4) = 45$；运行 \texttt{python -m unittest discover -s tests} 执行回归测试。
 
-三个自然的后续开放问题：(1) 不限制补图最大度时，非单峰零强制多项式的全局最小阶数（目前上界为 $17$~\cite{Kishore2026}）；(2) 更高补图最大度 $d \ge 5$ 对应的精确最小阶 $f(d)$；(3) 将第~\ref{sec:cross}~节的点对图剪枝下探至 $k = 11, 12$，从而为下界 $f(4) \ge 45$ 建立全量 Lean~4 内核形式化证明。
+三个后续问题：(1) 不限制补图最大度时非单峰零强制多项式的全局最小阶（目前已知 $17$ 阶反例，补图最大度为 $7$~\cite{FlareZ123} 与 $8$~\cite{Kishore2026}）；(2) 更高补图最大度 $d \ge 5$ 时的最小阶 $f(d)$ 及 $n \ge 52$ 时 $M(n)$ 的渐近行为；(3) 将第~\ref{sec:cross}~节的点对图剪枝下探至 $k = 11, 12$，以在 Lean~4 中实现 $f(4) = 45$ 的完整形式化证明。
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 
 \bibitem{Boyer2018}
-K.~Boyer, B.~Brimkov, S.~English, D.~Ferrero, A.~Keller, R.~Kirsch, M.~Phillips, C.~Reinhart,
+K.~Boyer, B.~Brimkov, S.~English, D.~Ferrero, A.~Keller, R.~Kirsch, M.~Phillips, and C.~Reinhart,
 \emph{The zero forcing polynomial of a graph},
 arXiv:1801.08910v1 (2018).
 
 \bibitem{Boyer2019}
-K.~Boyer 等，
+K.~Boyer, B.~Brimkov, S.~English, D.~Ferrero, A.~Keller, R.~Kirsch, M.~Phillips, and C.~Reinhart,
 \emph{The zero forcing polynomial of a graph},
-Discrete Applied Mathematics \textbf{256} (2019), 23--34.
+Discrete Applied Mathematics \textbf{258} (2019), 35--48.
 DOI: \texttt{10.1016/j.dam.2018.11.033}.
 
 \bibitem{NewtonBrimkov2026}
-C.~Newton, B.~Brimkov,
-\emph{Counterexamples to the unimodality of zero forcing polynomials},
+T.~Newton and B.~Brimkov,
+\emph{Zero forcing is not unimodal},
 arXiv:2611.11352v1 (2026).
 
 \bibitem{Graham2026}
-Graham,
-\emph{A $73$-vertex non-unimodal zero forcing polynomial},
+P.~Graham,
+\emph{A graph whose zero-forcing polynomial is not unimodal},
 预印本，\url{https://hexagonmath.org/pdf/2611.00868v1} (2026).
 
+\bibitem{SCOPE2026}
+SCOPE,
+\emph{An eighteen-vertex zero-forcing non-unimodality witness},
+公开研究记录，GitHub 仓库 \texttt{SCOPE-Science/SCOPE2026} (2026 年 11 月 22 日).
+
+\bibitem{FlareZ123}
+FlareZ123,
+\emph{Zero-forcing non-unimodal minimum experiments},
+公开研究记录，GitHub 仓库 \texttt{FlareZ123/sniper}，提交 \texttt{f2d61f6b90baf011c5a8b243ce0df8a73f6ecd31} (2026 年 12 月 1 日).
+
 \bibitem{Kishore2026}
-Kishore,
-\emph{Zero forcing polynomials of graphs with subcubic complements and small non-unimodal examples},
+A.~Kishore,
+\emph{Zero-forcing polynomials of complements of subcubic graphs and of graphs built by unions and joins},
 arXiv:2612.21558v1 (2026)；代码仓库 \url{https://github.com/Invictine/zero-forcing-g25}.
+
+\bibitem{Destopirow2026}
+Destopirow 等，
+\emph{Non-unimodal zero forcing polynomials with complement maximum degree four},
+公开研究记录，GitHub 仓库 \texttt{Destopirow/open-math-notes}，提交 \texttt{8679ca23947045220d2eb2d853343385f20fcd60} (2026 年 12 月 16 日).
 
 \bibitem{TruReturing2026}
 The Omega Institute (trureturing),
