@@ -1,13 +1,17 @@
 \documentclass[11pt,a4paper]{article}
 
-\usepackage[T1]{fontenc}
-\usepackage[utf8]{inputenc}
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+\fi
 \usepackage{lmodern}
 \usepackage{geometry}
 \geometry{margin=1in}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{tabularx}
 \usepackage{enumitem}
 \usepackage[hidelinks]{hyperref}
 
@@ -18,75 +22,72 @@
 \theoremstyle{definition}
 \newtheorem{definition}[theorem]{Definition}
 \newtheorem{remark}[theorem]{Remark}
-\newtheorem{example}[theorem]{Example}
 
-\DeclareMathOperator{\degG}{deg}
 \newcommand{\comp}[1]{\overline{#1}}
-\newcommand{\N}{\mathbb{N}}
 \newcommand{\Z}{\mathbb{Z}}
 
-\title{The Minimum Order of a Non-Unimodal Zero Forcing Polynomial with Maximum Complement Degree Four}
-\author{Yuuki (\texttt{ksoliton})\thanks{Repository: \url{https://github.com/ksoliton/zf4-zero-forcing}. Research carried out with AI-assisted derivation and cross-auditing; see Section~\ref{sec:status} for exact verification boundaries.}}
+\title{The Minimum Order of a Graph with a Non-Unimodal Zero Forcing Polynomial and Complement of Maximum Degree Four}
+\author{Yuuki (\texttt{ksoliton})\thanks{Repository: \url{https://github.com/ksoliton/zf4-zero-forcing}. Research carried out with AI assistance in derivation, programming, and verification; see Section~\ref{sec:status} for verification boundaries and related work.}}
 \date{December 22, 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-For a finite simple graph $G$ of order $n$ with complement $H = \comp{G}$, let $c_j(G)$ denote the number of $j$-element initial white vertex sets whose complement is a standard zero forcing set of $G$. The zero forcing polynomial of $G$ is $Z_G(x) = \sum_{j=0}^{n} c_j(G) x^{n-j}$. Kishore (2026) proved that $Z_G(x)$ is always unimodal whenever $\Delta(H) \le 3$, whereas non-unimodal examples exist for $\Delta(H) = 4$. Let $f(4)$ be the minimum order of a graph $G$ with $\Delta(\comp{G}) = 4$ and non-unimodal $Z_G(x)$, and define the valley depth $M(n) = \max_{\Delta(H)=4} \min\{c_2 - c_3,\, c_4 - c_3\}$.
+Let $G$ be a finite simple graph of order $n$ with complement $H = \comp{G}$, and let $c_j(G)$ denote the number of $j$-element initial white vertex sets whose complement is a zero forcing set of $G$. The zero forcing polynomial of $G$ is $Z_G(x) = \sum_{j=0}^{n} c_j(G) x^{n-j}$. Kishore (2026) showed that $Z_G(x)$ is unimodal whenever $\Delta(H) \le 3$, whereas Destopirow et al.\ (2026) constructed non-unimodal examples with $\Delta(H) = 4$ for all $n \ge 75$, leaving the minimum order open. Let $f(4)$ denote the minimum order of a graph $G$ with $\Delta(\comp{G}) = 4$ whose zero forcing polynomial is non-unimodal, and let $M(n) = \max_{\Delta(H)=4} \min\{c_2 - c_3,\, c_4 - c_3\}$.
 
-We present a computer-assisted proof that
+We prove that
 \[
   f(4) = 45, \qquad
   M(n) =
   \begin{cases}
     0, & 8 \le n \le 44,\\
     5, & n = 45,\\
-    n - 30, & 46 \le n \le 51.
+    n - 30, & 46 \le n \le 51,
   \end{cases}
 \]
-Furthermore, we obtain a complete classification of all minimal counterexamples: at order $n = 45$, there are exactly $112$ non-isomorphic counterexamples. Every minimal counterexample has a complement containing the same $11$-vertex bipartite non-incidence core $D$ derived from the unique $6$-vertex tree with arm lengths $(1,1,3)$, together with a packing of cliques, complete bipartite graphs, and isolated vertices of total pair-loss at most $15$. Exactly one isomorphism class achieves the maximum valley depth $5$, namely $H_{45} = D \sqcup 11 P_3 \sqcup K_1$, whose complement $G_{45} = \comp{H_{45}}$ satisfies
+with $M(n) = 0$ also holding for $5 \le n \le 7$. At order $n = 45$, there are exactly $112$ non-isomorphic counterexamples. Every minimal counterexample has a complement containing the same $11$-vertex bipartite non-incidence core $D$ built from the unique $6$-vertex tree with arm lengths $(1,1,3)$, together with a packing of cliques, complete bipartite graphs, and isolated vertices whose twin-pair loss is at most $15$. Exactly one isomorphism class achieves valley depth $5$, namely $H_{45} = D \sqcup 11 P_3 \sqcup K_1$, whose complement $G_{45} = \comp{H_{45}}$ satisfies
 \[
   Z_{G_{45}}(x) = x^{45} + 45x^{44} + 979x^{43} + 974x^{42} + 989x^{41} + 314x^{40}.
 \]
 
-The $45$-vertex witness construction, its exact zero forcing polynomial, and the upper bound $f(4) \le 45$ are formally verified inside the Lean~4.37.1 kernel with zero external dependencies, zero \texttt{sorry}, and no \texttt{native\_decide}. The lower bound $f(4) \ge 45$, the valley-depth maxima $M(n)$ for $8 \le n \le 51$, and the $112$-class classification are proved via human-readable combinatorial reductions combined with two independent, reproducible C++20/Python finite enumerations.
+The construction of $G_{45}$, its exact zero forcing polynomial, and the upper bound $f(4) \le 45$ are formally verified in Lean~4.37.1 without external libraries. The lower bound $f(4) \ge 45$, the values of $M(n)$ for $8 \le n \le 51$, and the $112$-class classification follow from structural reductions and two independent C++20/Python computations.
 \end{abstract}
 
-\section{Introduction and Main Results}
+\section{Introduction}
 \label{sec:intro}
 
-All graphs considered in this paper are finite and simple. Given a graph $G = (V, E)$ of order $n = |V|$, its complement is $H = \comp{G}$. In the standard \emph{zero forcing} color-change process on $G$, vertices are initially colored blue or white; at each step, a blue vertex $u$ that has a \emph{unique} white neighbor $v$ in $G$ forces $v$ to become blue. An initial blue set $B \subseteq V$ is a \emph{zero forcing set} if repeated applications of this color-change rule turn all vertices blue. Equivalently, calling $W = V \setminus B$ the initial \emph{white set}, we say $W$ \emph{succeeds} in $G$ if $V \setminus W$ is a zero forcing set.
+All graphs in this paper are finite and simple. For a graph $G = (V, E)$ of order $n = |V|$, write $H = \comp{G}$ for its complement. In the standard \emph{zero forcing} process on $G$, vertices are initially colored blue or white; at each step, a blue vertex $u$ that has a unique white neighbor $v$ in $G$ forces $v$ to turn blue. An initial blue set $B \subseteq V$ is a \emph{zero forcing set} if repeated forcing turns all vertices blue. Equivalently, calling $W = V \setminus B$ the initial \emph{white set}, we say that $W$ \emph{succeeds} in $G$ if $V \setminus W$ is a zero forcing set.
 
 \begin{definition}[Zero forcing polynomial and unimodality]
 For $0 \le j \le n$, let $c_j = c_j(G)$ be the number of successful $j$-element initial white sets of $G$, and let $z_k = z_k(G) = c_{n-k}(G)$ be the number of $k$-element zero forcing sets of $G$. The \emph{zero forcing polynomial} of $G$ is
 \[
   Z_G(x) = \sum_{k=0}^{n} z_k x^k = \sum_{j=0}^{n} c_j x^{n-j}.
 \]
-A finite sequence $(a_0, a_1, \dots, a_n)$ of nonnegative integers is \emph{unimodal} (allowing flat peaks) if there exists an index $m \in \{0, \dots, n\}$ such that
+A finite sequence $(a_0, a_1, \dots, a_n)$ of nonnegative integers is \emph{unimodal} (allowing flat peaks) if there exists an index $r \in \{0, \dots, n\}$ such that
 \[
-  a_0 \le a_1 \le \dots \le a_m \ge a_{m+1} \ge \dots \ge a_n.
+  a_0 \le a_1 \le \dots \le a_r \ge a_{r+1} \ge \dots \ge a_n.
 \]
-Equivalently, $(a_0,\dots,a_n)$ fails to be unimodal if and only if there exist indices $i < j < k$ with $a_i > a_j < a_k$. Reversing the sequence preserves unimodality.
+Equivalently, $(a_0, \dots, a_n)$ is non-unimodal if and only if there exist indices $i < j < k$ with $a_i > a_j < a_k$. Reversing a sequence preserves unimodality.
 \end{definition}
 
-Zero forcing was introduced in connection with the minimum rank problem for symmetric matrices associated with a graph, and the zero forcing polynomial $Z_G(x)$ was studied systematically by Boyer et al.~\cite{Boyer2018,Boyer2019}, who raised the conjecture/question of whether $Z_G(x)$ is unimodal for every graph $G$. Recently, this conjecture was refuted by explicit constructions of non-unimodal zero forcing polynomials of orders $82$ and $81$ with $\Delta(\comp{G}) = 23$ (Newton and Brimkov~\cite{NewtonBrimkov2026}), order $73$ with $\Delta(\comp{G}) = 33$ (Graham~\cite{Graham2026}), and orders $25$ and $17$ with $\Delta(\comp{G}) = 10$ and $8$ (Kishore~\cite{Kishore2026}).
+Boyer et al.~\cite{Boyer2018,Boyer2019} introduced $Z_G(x)$ and asked whether it is unimodal for every graph $G$. Counterexamples were found by Newton and Brimkov~\cite{NewtonBrimkov2026} (orders $82$ and $81$, $\Delta(\comp{G}) = 23$), Graham~\cite{Graham2026} (order $73$, $\Delta(\comp{G}) = 33$), SCOPE~\cite{SCOPE2026} (order $18$, $\Delta(\comp{G}) = 7$), FlareZ123~\cite{FlareZ123} (order $17$, $\Delta(\comp{G}) = 7$), and Kishore~\cite{Kishore2026} (orders $25$ and $17$, $\Delta(\comp{G}) = 10$ and $8$).
 
-In the complementary direction, Kishore~\cite[Theorem~1]{Kishore2026} proved that whenever $\Delta(\comp{G}) \le 3$, the zero forcing polynomial $Z_G(x)$ is necessarily unimodal (even though log-concavity can fail for $\Delta(\comp{G}) \le 3$, with minimum order $35$ studied in~\cite{TruReturing2026}). Consequently, $\Delta(\comp{G}) = 4$ is the exact critical threshold of complement maximum degree at which non-unimodality first appears. This motivates the extremal parameter
+On the positive side, Kishore~\cite[Theorem~1]{Kishore2026} proved that $Z_G(x)$ is unimodal whenever $\Delta(\comp{G}) \le 3$ (while log-concavity can already fail at order $35$ for $\Delta(\comp{G}) \le 3$~\cite{TruReturing2026}). Combining Kishore's theorem with the construction of Destopirow et al.~\cite{Destopirow2026}, which gives non-unimodal examples with $\Delta(\comp{G}) = 4$ for every $n \ge 75$ using punctured and full Fano non-incidence graphs, shows that $\Delta(\comp{G}) = 4$ is the threshold complement maximum degree at which non-unimodality appears. Destopirow et al.\ left the minimum order open. This leads to the extremal parameters
 \[
   f(4) := \min\bigl\{ |V(G)| : \Delta(\comp{G}) = 4 \text{ and } Z_G(x) \text{ is not unimodal} \bigr\},
 \]
-together with the order-by-order maximum valley depth (over all $n$-vertex graphs $H$ with $\Delta(H) = 4$ and $G = \comp{H}$):
+and, for each integer $n \ge 5$,
 \[
-  M(n) := \max_{\substack{|V(H)| = n \\ \Delta(H) = 4}} \min\{c_2(G) - c_3(G),\, c_4(G) - c_3(G)\}.
+  M(n) := \max_{\substack{|V(H)| = n \\ \Delta(H) = 4}} \min\{c_2(G) - c_3(G),\, c_4(G) - c_3(G)\} \qquad (G = \comp{H}).
 \]
-(Note that by Proposition~\ref{prop:valley} below, when $\Delta(H) = 4$, $Z_G$ is non-unimodal if and only if $c_2 > c_3 < c_4$, so $M(n) > 0$ precisely characterizes the existence of a counterexample at order $n$.)
+By Proposition~\ref{prop:valley} below, when $\Delta(H) = 4$, $Z_G(x)$ is non-unimodal if and only if $c_2 > c_3 < c_4$, so $M(n) > 0$ characterizes the existence of a counterexample of order $n$.
 
-\subsection{Main theorems}
+\subsection{Main results}
 
-\begin{theorem}[Minimum order and exact valley-depth maxima]
+\begin{theorem}[Minimum order and maximum valley depth]
 \label{thm:main}
-The minimum order of a graph $G$ with $\Delta(\comp{G}) = 4$ and non-unimodal zero forcing polynomial is $f(4) = 45$. Moreover, for $8 \le n \le 51$,
+We have $f(4) = 45$, and for $8 \le n \le 51$,
 \[
   M(n) =
   \begin{cases}
@@ -95,60 +96,60 @@ The minimum order of a graph $G$ with $\Delta(\comp{G}) = 4$ and non-unimodal ze
     n - 30, & 46 \le n \le 51.
   \end{cases}
 \]
-In particular, $Z_G(x)$ is unimodal for every graph $G$ of order $n \le 44$ with $\Delta(\comp{G}) = 4$, and counterexamples exist at every order $n \ge 45$.
+Moreover, $M(n) = 0$ for $5 \le n \le 7$. Thus $Z_G(x)$ is unimodal for every graph $G$ of order $n \le 44$ with $\Delta(\comp{G}) = 4$, and non-unimodal examples exist at every order $n \ge 45$.
 \end{theorem}
 
-\begin{theorem}[Complete classification of minimal counterexamples]
+\begin{theorem}[Classification of minimal counterexamples]
 \label{thm:classification}
 At order $n = 45$, there are exactly $112$ isomorphism classes of graphs $G$ with $\Delta(\comp{G}) = 4$ and non-unimodal $Z_G(x)$. A $45$-vertex graph $H = \comp{G}$ with $\Delta(H) = 4$ yields a counterexample if and only if
 \[
   H \cong D \sqcup r K_1 \sqcup \bigsqcup_{i \in \mathcal{I}} m_i F_i,
 \]
-where $D$ is the unique $11$-vertex bipartite core of Section~\ref{sec:witness}, $\mathcal{I}$ consists of the $13$ non-trivial components $K_s$ ($2 \le s \le 5$) and $K_{a,b}$ ($1 \le a \le b \le 4$, $(a,b) \neq (1,1)$), the total order of the packing is $r + \sum_{i \in \mathcal{I}} m_i |V(F_i)| = 34$, and the total twin-pair loss
+where $D$ is the $11$-vertex bipartite core of Section~\ref{sec:witness}, $\mathcal{I}$ consists of the $13$ connected graphs $K_s$ ($2 \le s \le 5$) and $K_{a,b}$ ($1 \le a \le b \le 4$, $(a,b) \neq (1,1)$), the packing order satisfies $r + \sum_{i \in \mathcal{I}} m_i |V(F_i)| = 34$, and the twin-pair loss
 \[
   L = \binom{r}{2} + \sum_{i \in \mathcal{I}} m_i \ell(F_i)
 \]
-satisfies $L \le 15$ (equivalently $11 \le L \le 15$), where $\ell(K_s) = \binom{s}{2}$ and $\ell(K_{a,b}) = \binom{a}{2} + \binom{b}{2}$. For every such graph, the coefficient vector is $(1, 45, 990 - L, 974, 989, 314)$ with valley depth $16 - L$. The number of isomorphism classes by valley depth $1, 2, 3, 4, 5$ is $61, 32, 13, 5, 1$, respectively. The unique graph achieving maximum valley depth $5$ is $H_{45} = D \sqcup 11 P_3 \sqcup K_1$.
+satisfies $L \le 15$ (in fact $11 \le L \le 15$), where $\ell(K_s) = \binom{s}{2}$ and $\ell(K_{a,b}) = \binom{a}{2} + \binom{b}{2}$. Every such graph has coefficient vector $(1, 45, 990 - L, 974, 989, 314)$ and valley depth $16 - L$. For valley depths $1, 2, 3, 4, 5$, the numbers of isomorphism classes are $61, 32, 13, 5, 1$, respectively. The unique graph attaining valley depth $5$ is $H_{45} = D \sqcup 11 P_3 \sqcup K_1$.
 \end{theorem}
 
-\begin{theorem}[Lean~4 kernel verification of the upper bound]
+\begin{theorem}[Formal verification of the upper bound]
 \label{thm:lean}
-The construction of $H_{45} = D \sqcup 11 P_3 \sqcup K_1$, its edge-for-edge agreement with the $42$-edge certificate \texttt{search/witness45.json}, the identity $\Delta(H_{45}) = 4$, the exact zero forcing polynomial
+The construction of $H_{45} = D \sqcup 11 P_3 \sqcup K_1$, its edge-for-edge agreement with the $42$-edge list \texttt{search/witness45.json}, the identity $\Delta(H_{45}) = 4$, the polynomial
 \[
   Z_{G_{45}}(x) = x^{45} + 45x^{44} + 979x^{43} + 974x^{42} + 989x^{41} + 314x^{40},
 \]
-and the non-unimodality of $Z_{G_{45}}(x)$ (hence $f(4) \le 45$) are formally proved inside the Lean~4.37.1 kernel (\texttt{lean/ZF4/}) using only the standard Lean axioms \texttt{[propext, Classical.choice, Quot.sound]} with zero external libraries, zero \texttt{sorry}, and no \texttt{native\_decide}.
+and the non-unimodality of $Z_{G_{45}}(x)$ (hence $f(4) \le 45$) are verified in Lean~4.37.1 (\texttt{lean/ZF4/}) without external libraries, using only the standard axioms \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}.
 \end{theorem}
 
-\subsection{Verification boundaries and methodology}
+\subsection{Verification scope and methodological attribution}
 \label{sec:status}
 
-To maintain strict transparency, Table~\ref{tab:status} separates the components of our work by verification level. All hand proofs in Sections~\ref{sec:reductions}--\ref{sec:cycle-rank} are self-contained. The computational eliminations are cross-checked by two independent routes for $f(4)=45$ and independent implementations for $k \le 12$ and $46 \le n \le 51$. This project was developed with AI-assisted mathematical derivation and auditing, has not yet undergone journal peer review, and makes no academic priority claim beyond the literature review recorded in \texttt{audit/literature.md}.
+Table~\ref{tab:status} separates the results by proof and verification method. Sections~\ref{sec:reductions}--\ref{sec:cycle-rank} contain self-contained human-readable proofs; the finite case checks use two independent computational routes for $f(4) \ge 45$ and separate checks for $k \le 12$ and $46 \le n \le 51$. Several underlying ideas build on prior public work: white-set counting, neighborhood shadows, and twin classes appear in~\cite{Kishore2026}; $P_3$-packing, component reduction, and two-branch pair-graph incidence bounds appear in~\cite{TruReturing2026}; and component-wise dominance dynamic programming appears in~\cite{FlareZ123}. AI tools assisted with mathematical derivations, programming, and verification. This work has not undergone peer review; related literature and search boundaries are documented in \texttt{audit/literature.md}.
 
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}lll@{}}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{0.28\textwidth}>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{0.24\textwidth}@{}}
 \toprule
-Result / Component & Verification Method & Primary Artifact \\
+Result & Verification method & Entry point \\
 \midrule
-$f(4) \le 45$ and exact $Z_{G_{45}}(x)$ & Lean~4.37.1 kernel proof + hand proof + Python & \texttt{lean/ZF4/Witness45.lean} \\
-Structural reductions (Sections~\ref{sec:reductions}, \ref{sec:decomp}, \ref{sec:cycle-rank}) & Complete hand proofs & Sections~\ref{sec:reductions}--\ref{sec:cycle-rank} \\
-$f(4) \ge 45$, Route 1 (cycle rank + $k \le 13$ scan) & Reproducible C++20/Python enumeration & \texttt{reproduce.py} \\
-$f(4) \ge 45$, Route 2 (pair graphs, no $k=13$ scan) & Independent C++20/Python enumeration & \texttt{reproduce.py --minimum} \\
-$M(n)$ for $46 \le n \le 51$ and $112$ classes at $n=45$ & C++20/Python + bipartite/non-bipartite cross-check & \texttt{reproduce.py --cross} \\
+$f(4) \le 45$ and $Z_{G_{45}}(x)$ & Lean~4.37.1 formal proof, hand proof, and Python enumeration & \texttt{lean/ZF4/Witness45.lean} \\
+Structural reductions & Hand proofs & Sections~\ref{sec:reductions}--\ref{sec:cycle-rank} \\
+$f(4) \ge 45$ (Route~1) & Cycle-rank DP and $k \le 13$ enumeration in C++20/Python & \texttt{reproduce.py} \\
+$f(4) \ge 45$ (Route~2) & Pair-graph realization without $k=13$ scan & \texttt{reproduce.py --minimum} \\
+$M(n)$ ($46 \le n \le 51$) and $112$ classes & C++20/Python enumeration, bipartite and connected-$P$ cross-checks & \texttt{reproduce.py --cross} \\
 \bottomrule
-\end{tabular}
-\caption{Verification boundaries across all results in this paper.}
+\end{tabularx}
+\caption{Verification scope across the components of the proof.}
 \label{tab:status}
 \end{table}
 
-\section{Structural Reductions for $\Delta(H) = 4$}
+\section{Structural Reductions for \texorpdfstring{$\Delta(H) \le 4$}{Delta(H) <= 4}}
 \label{sec:reductions}
 
-Throughout this section, let $G$ be a graph of order $n$ and $H = \comp{G}$ with $\Delta(H) \le 4$ (or $\Delta(H) = 4$ where stated). Notice that a blue vertex $u \notin W$ can force a white vertex $v \in W$ in $G$ if and only if $u$ is adjacent to $v$ in $G$ (so $uv \notin E(H)$) and $u$ is non-adjacent in $G$ to every vertex in $W \setminus \{v\}$ (so $W \setminus \{v\} \subseteq N_H(u)$).
+Throughout this section, let $G$ be a graph of order $n$ and $H = \comp{G}$ with $\Delta(H) \le 4$. A blue vertex $u \notin W$ can force a white vertex $v \in W$ in $G$ if and only if $uv \notin E(H)$ and $W \setminus \{v\} \subseteq N_H(u)$.
 
-\begin{lemma}[Basic monotonicity and layer inequality]
+\begin{lemma}[Monotonicity and layer inequality]
 \label{lem:basic}
 Let $G = \comp{H}$ have order $n$.
 \begin{enumerate}[label=(\roman*)]
@@ -159,14 +160,14 @@ Let $G = \comp{H}$ have order $n$.
 \end{lemma}
 
 \begin{proof}
-(i) Pre-coloring the vertices in $W \setminus W'$ blue and replaying a valid forcing sequence for $W$, skipping any step whose target is already blue, yields a valid forcing sequence for $W'$.
-(ii) In the first step $u \to v$ from $W$, we have $W \setminus \{v\} \subseteq N_H(u)$, whence $|W| - 1 \le \deg_H(u) \le 4$ and $|W| \le 5$.
-(iii) By (i), every successful $(j+1)$-set contains $j+1$ successful $j$-subsets, while every successful $j$-set is contained in at most $n - j$ sets of size $j+1$. Double counting inclusion pairs yields $(j+1) c_{j+1} \le (n - j) c_j$.
+(i) Pre-color $W \setminus W'$ blue and replay a forcing sequence for $W$, skipping steps whose targets are already blue.
+(ii) In the first step $u \to v$ from $W$, we have $W \setminus \{v\} \subseteq N_H(u)$, so $|W| - 1 \le \deg_H(u) \le 4$.
+(iii) By (i), every successful $(j+1)$-set contains $j+1$ successful $j$-subsets, while every successful $j$-set lies in at most $n - j$ sets of size $j+1$. Double counting inclusion pairs yields the inequality.
 \end{proof}
 
-\subsection{Center multiplicity and the tail inequality $c_5 \le c_4$}
+\subsection{Center multiplicity and \texorpdfstring{$c_5 \le c_4$}{c\_5 <= c\_4}}
 
-For a subset $W \subseteq V(H)$, a vertex $u \in \bigcap_{w \in W} N_H(w)$ is called a \emph{center} of $W$ in $H$.
+For $W \subseteq V(H)$, a vertex $u \in \bigcap_{w \in W} N_H(w)$ is called a \emph{center} of $W$ in $H$.
 
 \begin{lemma}[Center multiplicity bound]
 \label{lem:center}
@@ -174,13 +175,13 @@ If $W \subseteq V(H)$ succeeds in $G = \comp{H}$ and $|W| = j \ge 2$, then
 \[
   \left|\bigcap_{w \in W} N_H(w)\right| \le \Delta(H) - j + 1.
 \]
-In particular, when $\Delta(H) = 4$, every successful $4$-element open neighborhood has a unique center in $H$.
+In particular, when $\Delta(H) \le 4$, every successful $4$-element open neighborhood has a unique center in $H$.
 \end{lemma}
 
 \begin{proof}
-Fix a valid forcing sequence for $W$ and let $u_1 \to w_1, \dots, u_{j-2} \to w_{j-2}$ be its first $j-2$ steps, leaving a final white pair $e = \{w_{j-1}, w_j\}$. Once a vertex $u_i$ performs a force, it has no remaining white neighbors in $G$ and cannot force again; hence $u_1, \dots, u_{j-2}$ are pairwise distinct. At the moment $u_i$ forces $w_i$, both vertices of $e$ are still white, so $u_i \in N_H(w_{j-1}) \cap N_H(w_j)$. However, $u_i w_i \in E(G)$ implies $u_i \notin N_H(w_i)$, so none of $u_1, \dots, u_{j-2}$ belongs to $\bigcap_{w \in W} N_H(w)$.
+Fix a forcing sequence for $W$ and let $u_1 \to w_1, \dots, u_{j-2} \to w_{j-2}$ be its first $j-2$ steps, leaving a white pair $e = \{w_{j-1}, w_j\}$. After forcing $w_i$, the vertex $u_i$ has no remaining white neighbors in $G$ and cannot force again; hence $u_1, \dots, u_{j-2}$ are distinct. When $u_i$ forces $w_i$, both vertices of $e$ are white, so $u_i \in N_H(w_{j-1}) \cap N_H(w_j)$. Since $u_i w_i \in E(G)$, we have $u_i \notin N_H(w_i)$, so none of $u_1, \dots, u_{j-2}$ belongs to $\bigcap_{w \in W} N_H(w)$.
 
-On the other hand, $|N_H(w_{j-1}) \cap N_H(w_j)| \le \Delta(H) - 1$: if equality held with $\Delta(H)$, then $N_H(w_{j-1}) = N_H(w_j)$ and $w_{j-1} w_j \notin E(H)$, so no blue vertex could distinguish $w_{j-1}$ from $w_j$ and $e$ would fail, contradicting Lemma~\ref{lem:basic}(i). Since $\bigcap_{w \in W} N_H(w)$ and $\{u_1, \dots, u_{j-2}\}$ are disjoint subsets of $N_H(w_{j-1}) \cap N_H(w_j)$, we obtain
+On the other hand, $|N_H(w_{j-1}) \cap N_H(w_j)| \le \Delta(H) - 1$: if $|N_H(w_{j-1}) \cap N_H(w_j)| = \Delta(H)$, then $N_H(w_{j-1}) = N_H(w_j)$ and $w_{j-1} w_j \notin E(H)$, so no blue vertex distinguishes $w_{j-1}$ from $w_j$ and $e$ cannot succeed, contradicting Lemma~\ref{lem:basic}(i). Because $\bigcap_{w \in W} N_H(w)$ and $\{u_1, \dots, u_{j-2}\}$ are disjoint subsets of $N_H(w_{j-1}) \cap N_H(w_j)$, we obtain
 \[
   \left|\bigcap_{w \in W} N_H(w)\right| + (j - 2) \le \Delta(H) - 1. \qedhere
 \]
@@ -192,48 +193,48 @@ If $\Delta(H) \le 4$, then $c_5(G) \le c_4(G)$.
 \end{proposition}
 
 \begin{proof}
-For $n \le 9$, Lemma~\ref{lem:basic}(iii) at $j = 4$ gives $5 c_5 \le (n - 4) c_4 \le 5 c_4$. Assume henceforth $n \ge 8$. Let $\mathcal{T}$ be the collection of distinct successful $4$-element sets $T$ that equal an open neighborhood $N_H(u)$ of some vertex $u$ in $H$, and write $t_4 = |\mathcal{T}|$. By Lemma~\ref{lem:center}, each $T \in \mathcal{T}$ has a unique center $u_T$. Every successful $5$-set $W$ admits a first step $u \to x$ leaving some $T \in \mathcal{T}$ with $u = u_T$ and $x \notin T \cup \{u_T\}$, so
+For $n \le 9$, Lemma~\ref{lem:basic}(iii) with $j = 4$ gives $5 c_5 \le (n - 4) c_4 \le 5 c_4$. Assume $n \ge 8$. Let $\mathcal{T}$ be the family of distinct successful $4$-element sets $T$ equal to an open neighborhood $N_H(u)$ in $H$, and put $t_4 = |\mathcal{T}|$. By Lemma~\ref{lem:center}, each $T \in \mathcal{T}$ has a unique center $u_T$. Every successful $5$-set $W$ admits a first step $u \to x$ leaving some $T \in \mathcal{T}$ with $u = u_T$ and $x \notin T \cup \{u_T\}$, so
 \[
   c_5 \le (n - 5) t_4.
 \]
 
-Now let $\mathcal{S} = \{S : |S| = 3 \text{ and } S \subset T \text{ for some } T \in \mathcal{T}\}$. Every $S \in \mathcal{S}$ succeeds by Lemma~\ref{lem:basic}(i). Fixing one $T \in \mathcal{T}$ containing $S$ with center $u_T$, every $x \notin T \cup \{u_T\}$ gives a successful $4$-set $S \cup \{x\}$ (first force $x$ using $u_T$), and $T$ itself is a further successful $4$-set containing $S$. Thus each $S \in \mathcal{S}$ lies in at least $n - 4$ successful $4$-sets.
+Let $\mathcal{S} = \{S : |S| = 3 \text{ and } S \subset T \text{ for some } T \in \mathcal{T}\}$. Each $S \in \mathcal{S}$ succeeds by Lemma~\ref{lem:basic}(i). Fixing one $T \in \mathcal{T}$ containing $S$ with center $u_T$, adjoining any $x \notin T \cup \{u_T\}$ yields a successful $4$-set $S \cup \{x\}$ (via $u_T \to x$), and $T$ itself is a further successful $4$-set containing $S$. Hence each $S \in \mathcal{S}$ lies in at least $n - 4$ successful $4$-sets.
 
-For each successful $4$-set $W$, let $a_W = |\{S \in \mathcal{S} : S \subset W\}| \in \{0,1,2,3,4\}$. One checks directly that $1 \ge \frac{a}{2} - \frac{1}{6}\binom{a}{2}$ for all $a \in \{0,1,2,3,4\}$. Multiplying by $12$ and summing over all successful $4$-sets $W$ gives
+For each successful $4$-set $W$, let $a_W = |\{S \in \mathcal{S} : S \subset W\}| \in \{0,1,2,3,4\}$. Checking $a = 0, \dots, 4$ shows $1 \ge \frac{a}{2} - \frac{1}{6}\binom{a}{2}$. Multiplying by $12$ and summing over all successful $4$-sets $W$ gives
 \[
   12 c_4 \ge 6 \sum_W a_W - 2 \sum_W \binom{a_W}{2}.
 \]
-Any two distinct $3$-subsets $S_1, S_2 \in \mathcal{S}$ contained in a common $4$-set $W$ intersect in a unique pair $e = S_1 \cap S_2$ and determine $W = S_1 \cup S_2$. For each unordered pair $e$, let $d_e = |\{S \in \mathcal{S} : e \subset S\}|$ and $r_e = |\{T \in \mathcal{T} : e \subset T\}|$. Then $\sum_W a_W \ge (n - 4)|\mathcal{S}| = \frac{n-4}{3}\sum_e d_e$ and $\sum_W \binom{a_W}{2} \le \sum_e \binom{d_e}{2}$, yielding
+Any two distinct $S_1, S_2 \in \mathcal{S}$ inside a common $4$-set $W$ intersect in a unique pair $e = S_1 \cap S_2$ and determine $W = S_1 \cup S_2$. For each unordered pair $e$, let $d_e = |\{S \in \mathcal{S} : e \subset S\}|$ and $r_e = |\{T \in \mathcal{T} : e \subset T\}|$. Then $\sum_W a_W \ge (n - 4)|\mathcal{S}| = \frac{n-4}{3}\sum_e d_e$ and $\sum_W \binom{a_W}{2} \le \sum_e \binom{d_e}{2}$, so
 \[
   12 c_4 \ge \sum_e \bigl( 2(n - 4) d_e - d_e(d_e - 1) \bigr).
 \]
-For any pair $e$ with $r_e \ge 1$, $e$ succeeds, so its vertices have at most $3$ common neighbors in $H$; since distinct $T \in \mathcal{T}$ have distinct centers, $1 \le r_e \le 3$. Deleting $e$ from the $r_e$ sets $T \in \mathcal{T}$ containing $e$ produces $r_e$ distinct pairs (edges of a simple graph) whose union has size $d_e$ (the non-isolated vertices). Thus the feasible pairs $(r_e, d_e)$ are precisely $(1,2)$, $(2,3)$, $(2,4)$, $(3,3)$, $(3,4)$, $(3,5)$, $(3,6)$. For each of these seven pairs, the quantity
+Note that $d_e > 0$ implies $r_e \ge 1$. When $r_e \ge 1$, the pair $e$ succeeds and therefore has at most $3$ common neighbors in $H$; since distinct $T \in \mathcal{T}$ have distinct centers, $1 \le r_e \le 3$. Removing $e$ from the $r_e$ sets in $\mathcal{T}$ containing $e$ leaves $r_e$ distinct pairs (edges of a simple graph) whose union has size $d_e$. Thus $(r_e, d_e)$ belongs to
 \[
-  2(n - 4) d_e - d_e(d_e - 1) - 2(n - 5) r_e
+  \{(1,2),\, (2,3),\, (2,4),\, (3,3),\, (3,4),\, (3,5),\, (3,6)\}.
 \]
-is non-decreasing in $n$ (since $d_e \ge r_e$) and evaluates at $n = 8$ to $8, 6, 8, 0, 2, 2, 0$, respectively, all nonnegative. Summing over $e$ and using $\sum_e r_e = 6 t_4$ yields $12 c_4 \ge 12 (n - 5) t_4$, so $c_4 \ge (n - 5) t_4 \ge c_5$.
+In all seven cases, $2(n - 4) d_e - d_e(d_e - 1) - 2(n - 5) r_e$ is non-decreasing in $n$ (as $d_e \ge r_e$) and evaluates at $n = 8$ to $8, 6, 8, 0, 2, 2, 0$, respectively. Summing over $e$ and using $\sum_e r_e = 6 t_4$ yields $12 c_4 \ge 12 (n - 5) t_4$, whence $c_4 \ge (n - 5) t_4 \ge c_5$.
 \end{proof}
 
-\subsection{Twin classes and characterization of non-unimodality}
+\subsection{Twin classes and the valley criterion}
 
-Two vertices $x, y \in V(H)$ are \emph{twins} if $N_H(x) \setminus \{y\} = N_H(y) \setminus \{x\}$ (allowing $x = y$).
+Two vertices $x, y \in V(H)$ are \emph{twins} if $N_H(x) \setminus \{y\} = N_H(y) \setminus \{x\}$ (including $x = y$).
 
-\begin{proposition}[Valley characterization]
+\begin{proposition}[Valley criterion]
 \label{prop:valley}
 Let $\Delta(H) \le 4$ and $G = \comp{H}$.
 \begin{enumerate}[label=(\roman*)]
-  \item Being twins is an equivalence relation on $V(H)$. A singleton $\{v\}$ succeeds in $G$ iff $v$ is non-isolated in $G$; a pair $\{x, y\}$ succeeds iff both $x, y$ are non-isolated in $G$ and are not twins.
+  \item Twinship is an equivalence relation on $V(H)$. A singleton $\{v\}$ succeeds in $G$ iff $v$ is non-isolated in $G$; a pair $\{x, y\}$ succeeds iff $x$ and $y$ are non-isolated in $G$ and are not twins.
   \item $Z_G(x)$ is non-unimodal if and only if $c_2 > c_3 < c_4$.
-  \item If $n \le 7$, then $Z_G(x)$ is unimodal.
+  \item If $n \le 7$, then $Z_G(x)$ is unimodal; in particular, $M(n) = 0$ for $5 \le n \le 7$.
 \end{enumerate}
 \end{proposition}
 
 \begin{proof}
-(i) Symmetry and reflexivity are immediate. If $x, y$ are twins and $y, z$ are twins (with $x, y, z$ distinct), then $x, y, z$ agree on adjacencies to all vertices outside $\{x, y, z\}$, while $xy \in E(H) \iff xz \in E(H) \iff yz \in E(H)$, so $x, z$ are twins. A pair $\{x, y\}$ of non-isolated vertices of $G$ admits a first forcing step iff some $u \notin \{x, y\}$ has unequal adjacencies to $x$ and $y$, i.e., iff $x, y$ are not twins; once one vertex is forced, the other has a neighbor in $G$ and is forced next.
+(i) Reflexivity and symmetry are immediate. If $x, y, z$ are distinct with $x \sim y$ and $y \sim z$, then $x, y, z$ have identical adjacencies outside $\{x, y, z\}$, and $xy \in E(H) \iff xz \in E(H) \iff yz \in E(H)$, giving $x \sim z$. A pair $\{x, y\}$ of non-isolated vertices of $G$ admits a first force iff some $u \notin \{x, y\}$ distinguishes $x$ from $y$, i.e., iff $x, y$ are not twins; once one vertex is forced, the other has a neighbor in $G$ and is forced next.
 
-(ii) By Lemma~\ref{lem:basic}(ii) and Proposition~\ref{prop:c5c4}, the coefficient sequence is $(1, c_1, c_2, c_3, c_4, c_5, 0, \dots, 0)$ with $c_4 \ge c_5 \ge 0$. If $c_3 = 0$, then $c_4 = c_5 = 0$ by Lemma~\ref{lem:basic}(iii); if $c_1 = 0$ then $c_2 = 0$, while if $c_1 \ge 1$ then $1 = c_0 \le c_1$ followed by $c_2, 0, \dots, 0$, both unimodal. If $c_3 > 0$, the $a = c_1$ non-isolated vertices of $G$ partition into at least three twin classes (any successful $3$-set cannot contain a twin pair). Minimizing cross-class pairs over partitions of $a$ into $\ge 3$ parts puts sizes $a-2, 1, 1$, giving $c_2 \ge 2a - 3 \ge a = c_1 \ge 1 = c_0$. Thus $c_0 \le c_1 \le c_2$ and $c_4 \ge c_5 \ge 0$, so non-unimodality holds if and only if $c_2 > c_3 < c_4$.
+(ii) By Lemma~\ref{lem:basic}(ii) and Proposition~\ref{prop:c5c4}, the coefficient sequence has the form $(1, c_1, c_2, c_3, c_4, c_5, 0, \dots, 0)$ with $c_4 \ge c_5 \ge 0$. If $c_3 = 0$, then $c_4 = c_5 = 0$ by Lemma~\ref{lem:basic}(iii); whether $c_1 = 0$ (so $c_2 = 0$) or $c_1 \ge 1$ (so $c_0 \le c_1$), the sequence is unimodal. If $c_3 > 0$, the $a = c_1$ non-isolated vertices of $G$ partition into at least three twin classes (no successful $3$-set contains a twin pair). Minimizing cross-class pairs over partitions of $a$ into at least three parts yields sizes $a-2, 1, 1$, so $c_2 \ge 2a - 3 \ge a = c_1 \ge 1 = c_0$. Thus $c_0 \le c_1 \le c_2$ and $c_4 \ge c_5 \ge 0$, so non-unimodality holds iff $c_2 > c_3 < c_4$.
 
-(iii) For $n \le 7$, Lemma~\ref{lem:basic}(iii) at $j = 3$ gives $4 c_4 \le (n - 3) c_3 \le 4 c_3$, so $c_4 \le c_3$, precluding $c_2 > c_3 < c_4$.
+(iii) For $n \le 7$, Lemma~\ref{lem:basic}(iii) with $j = 3$ gives $4 c_4 \le (n - 3) c_3 \le 4 c_3$, so $c_4 \le c_3$ and $M(n) \le 0$. For $5 \le n \le 7$, $H = K_5 \sqcup (n - 5) K_1$ has $\Delta(H) = 4$, $c_3 = c_4 = 0$, and $c_2 \ge 0$, giving $M(n) = 0$.
 \end{proof}
 
 \begin{lemma}[Baseline pair-graph lower bound]
@@ -245,25 +246,25 @@ Let $P$ be the simple graph on $V(H)$ whose edges are the successful pairs conta
 \end{lemma}
 
 \begin{proof}
-Each vertex $v$ has at most $4$ neighbors in $H$, each contributing at most $3$ other neighbors to $N_P(v)$, so $\deg_P(v) \le 12$. For each edge $e \in E(P)$, fix a center $u_e$ with $e \subseteq N_H(u_e)$; adjoining any $x \notin N_H(u_e) \cup \{u_e\}$ yields at least $n - 5$ successful $3$-sets. Two distinct edges $e_1, e_2 \in E(P)$ generate the same $3$-set only if they share a vertex $v$ and the $3$-set is $e_1 \cup e_2$. By Bonferroni inclusion--exclusion ($\mathbf{1}_{a>0} \ge a - \binom{a}{2}$ for $0 \le a \le 3$), $c_3 \ge (n - 5)p - \sum_v \binom{\deg_P(v)}{2} \ge (n - 5)p - \frac{11}{2} \sum_v \deg_P(v) = (n - 16)p$.
+Each vertex $v$ has at most $4$ neighbors in $H$, each with at most $3$ other neighbors in $H$, so $\deg_P(v) \le 12$. For each $e \in E(P)$, fix a center $u_e$ with $e \subseteq N_H(u_e)$; adjoining any $x \notin N_H[u_e]$ yields at least $n - 5$ successful $3$-sets. Two distinct edges $e_1, e_2 \in E(P)$ generate the same $3$-set only when they share a vertex $v$ and their union is $e_1 \cup e_2$. Since $\mathbf{1}_{a>0} \ge a - \binom{a}{2}$ for $a \in \{0,1,2,3\}$, summing over all $3$-sets yields $c_3 \ge (n - 5)p - \sum_v \binom{\deg_P(v)}{2} \ge (n - 5)p - \frac{11}{2} \sum_v \deg_P(v) = (n - 16)p$.
 \end{proof}
 
-\section{The $45$-Vertex Witness Family and Lean~4 Verification}
+\section{A Construction on \texorpdfstring{$45$}{45} Vertices and Lean~4 Verification}
 \label{sec:witness}
 
-\subsection{Non-incidence core from a $6$-vertex tree}
+\subsection{The \texorpdfstring{$11$}{11}-vertex bipartite core and optimal packing}
 
-Let $X = \{0, 5, 6, 7, 8, 9\}$ and let $T$ be the $6$-vertex tree on $X$ with five edges
+Let $X = \{0, 5, 6, 7, 8, 9\}$ and let $T$ be the $6$-vertex tree on $X$ with edges
 \[
-  e_1 = \{8,9\},\quad e_2 = \{6,7\},\quad e_3 = \{5,9\},\quad e_4 = \{7,8\},\quad e_5 = \{0,9\}.
+  e_1 = \{8,9\},\quad e_2 = \{6,7\},\quad e_3 = \{5,9\},\quad e_4 = \{7,8\},\quad e_5 = \{0,9\},
 \]
-Equivalently, $T$ is the unique $6$-vertex tree obtained by attaching three paths of lengths $1, 1, 3$ to vertex $9$ (degree sequence $3,2,2,1,1,1$ with the degree-$3$ vertex adjacent to exactly one degree-$2$ vertex). Index these five edges by $Y = \{1, 2, 3, 4, 10\}$ in the order listed, and define the $11$-vertex bipartite graph $D$ between $X$ and $Y$ by
+obtained by attaching paths of lengths $1, 1, 3$ to vertex $9$. Indexing these edges by $Y = \{1, 2, 3, 4, 10\}$ in order, define the $11$-vertex bipartite non-incidence graph $D$ between $X$ and $Y$ by
 \[
   xy \in E(D) \iff x \notin e_y \qquad (x \in X,\ y \in Y).
 \]
-Every $y \in Y$ has degree $4$ in $D$, while each $x \in X$ has degree $5 - \deg_T(x) \le 4$ (specifically, degrees $4, 4, 4, 3, 3, 2$ for $0, 5, 6, 7, 8, 9$, respectively).
+Each $y \in Y$ has degree $4$ in $D$, while each $x \in X$ has degree $5 - \deg_T(x) \le 4$ (specifically $4, 4, 4, 3, 3, 2$ for $0, 5, 6, 7, 8, 9$).
 
-For $m \ge 0$, define the optimal packing $R_m$ on $m$ vertices by
+For $m \ge 0$, define the $m$-vertex graph
 \[
   R_m :=
   \begin{cases}
@@ -272,9 +273,9 @@ For $m \ge 0$, define the optimal packing $R_m$ on $m$ vertices by
     \lfloor m/3 \rfloor\, P_3 \sqcup K_2, & m \equiv 2 \pmod{3},
   \end{cases}
 \]
-and set $H^{(m)} := D \sqcup R_m$ of order $n = 11 + m$, with $G^{(m)} := \comp{H^{(m)}}$. Clearly $\Delta(H^{(m)}) = 4$.
+and set $H^{(m)} := D \sqcup R_m$ of order $n = 11 + m$, with $G^{(m)} := \comp{H^{(m)}}$. Then $\Delta(H^{(m)}) = 4$.
 
-\begin{theorem}[Exact polynomial of the witness family]
+\begin{theorem}[Exact polynomial of the family $G^{(m)}$]
 \label{thm:witness}
 For every $m \ge 0$ and $n = 11 + m$, the zero forcing coefficients of $G^{(m)} = \comp{D \sqcup R_m}$ are
 \[
@@ -285,9 +286,9 @@ and $c_j = 0$ for all $j \ge 6$.
 \end{theorem}
 
 \begin{proof}
-We analyze forcing inside the core $D$ first. For any white set $W \subseteq X$ with $2 \le |W| \le 5$, since $T$ is connected on $X$, there is a tree edge $y \in Y$ with one endpoint in $W$ and one outside $W$; then $y$ is adjacent in $D$ to all of $W$ except that endpoint, so $y$ forces that endpoint in $\comp{D}$. Repeating reduces $W$ to a singleton. Similarly, for any $W \subseteq Y$ with $2 \le |W| \le 5$, the chosen tree edges form a nonempty forest on $X$, which has a leaf $x \in X$ incident to a unique $y \in W$; then $x$ forces $y$ in $\comp{D}$. For a cross-side pair $\{x, y\}$ ($x \in X, y \in Y$), since $\deg_D(y) = 4$, some $x' \in N_D(y) \setminus \{x\}$ forces $x$. Thus all $\binom{11}{2} = 55$ pairs in $D$ reduce to a single white vertex.
+Consider forcing inside $\comp{D}$ first. For $W \subseteq X$ with $2 \le |W| \le 5$, connectivity of $T$ gives an edge $y \in Y$ crossing between $W$ and $X \setminus W$; in $\comp{D}$, $y$ forces its unique endpoint in $W$. For $W \subseteq Y$ with $2 \le |W| \le 5$, the edges in $W$ form a nonempty forest on $X$, whose leaf $x \in X$ forces its unique incident edge in $W$. For a cross-side pair $\{x, y\}$ ($x \in X, y \in Y$), since $\deg_D(y) = 4$, some $x' \in N_D(y) \setminus \{x\}$ forces $x$. Thus all $\binom{11}{2} = 55$ pairs in $D$ reduce to a single white vertex.
 
-Because $D$ is bipartite, any open neighborhood lies wholly inside $X$ or wholly inside $Y$. For a same-side subset $W \subseteq X$, its number of centers $z(W)$ in $Y$ equals the number of tree edges of $T$ induced on $X \setminus W$; for $W \subseteq Y$, $z(W)$ equals the number of vertices of $X$ uncovered by the tree edges in $W$. Direct enumeration on $T$ yields Table~\ref{tab:centers}.
+Because $D$ is bipartite, every open neighborhood lies wholly in $X$ or wholly in $Y$. For $W \subseteq X$, the number of centers $z(W)$ in $Y$ equals the number of tree edges induced on $X \setminus W$; for $W \subseteq Y$, $z(W)$ equals the number of vertices of $X$ uncovered by the edges in $W$. Counting these values on $T$ yields Table~\ref{tab:centers}.
 
 \begin{table}[ht]
 \centering
@@ -304,192 +305,190 @@ $Y$ & $3$ & $0$ & $6$ & $4$ & $0$ \\
 $Y$ & $4$ & $2$ & $3$ & $0$ & $0$ \\
 \bottomrule
 \end{tabular}
-\caption{Center-multiplicity distribution for same-side subsets of the $11$-vertex core $D$.}
+\caption{Center-multiplicity counts for same-side subsets of the $11$-vertex core $D$.}
 \label{tab:centers}
 \end{table}
 
-For a cross-side set $W \subseteq V(D)$ of size $j \ge 3$, the first force must leave $j - 1$ white vertices inside a single open neighborhood, hence on one side. Therefore $W$ must consist of $j - 1$ vertices on one side and $1$ vertex $w$ on the other, and succeeds iff the $(j-1)$-subset has a center distinct from $w$ (all $5$ or $6$ choices of $w$ when $z \ge 2$, and $4$ or $5$ choices when $z = 1$). Summing same-side and cross-side counts gives the core parameters:
+A cross-side subset $W \subseteq V(D)$ of size $j \ge 3$ must leave $j - 1$ white vertices inside an open neighborhood after its first force, so it consists of $j - 1$ vertices on one side and one vertex $w$ on the opposite side; it succeeds iff the $(j-1)$-subset has a center distinct from $w$ (all opposite-side choices when $z \ge 2$, and all except the unique center when $z = 1$). Summing gives the core counts
 \begin{align*}
-  a_3 &= \bigl(\tbinom{6}{3} + \tbinom{5}{3}\bigr) + (14 \cdot 5 - 2) + (10 \cdot 6 - 0) = 30 + 68 + 60 = 158,\\
-  a_4 &= \bigl(\tbinom{6}{4} + \tbinom{5}{4}\bigr) + (15 \cdot 5 - 10) + (10 \cdot 6 - 6) = 20 + 65 + 54 = 139,\\
-  a_5 &= \bigl(\tbinom{6}{5} + \tbinom{5}{5}\bigr) + (5 \cdot 5 - 5) + (3 \cdot 6 - 3) = 7 + 20 + 15 = 42,
+  a_3 &= \bigl(\tbinom{6}{3} + \tbinom{5}{3}\bigr) + (14 \cdot 5 - 2) + (10 \cdot 6 - 0) = 158,\\
+  a_4 &= \bigl(\tbinom{6}{4} + \tbinom{5}{4}\bigr) + (15 \cdot 5 - 10) + (10 \cdot 6 - 6) = 139,\\
+  a_5 &= \bigl(\tbinom{6}{5} + \tbinom{5}{5}\bigr) + (5 \cdot 5 - 5) + (3 \cdot 6 - 3) = 42,
 \end{align*}
-and the numbers of successful sets contained in at least one open neighborhood ($z \ge 1$) are
+and the counts of neighborhood-contained successful sets ($z \ge 1$) are
 \[
   b_2 = 14 + 10 = 24,\qquad b_3 = 15 + 10 = 25,\qquad b_4 = 5 + 3 = 8.
 \]
 
-Now consider the full graph $H^{(m)} = D \sqcup R_m$. Every component of $R_m$ is $P_3$, $K_2$, or $K_1$. Each $P_3$ has exactly one twin pair (its two leaves), $K_2$ has one twin pair, and $K_1$ has none; hence $H^{(m)}$ has exactly $\lfloor (m+1)/3 \rfloor$ twin pairs, giving $c_2 = \binom{n}{2} - \lfloor (m+1)/3 \rfloor$ by Proposition~\ref{prop:valley}(i). Moreover, no vertex of $R_m$ can initiate a valid forcing sequence from a white set of size $j \ge 3$: the only vertices of degree $\ge 2$ in $R_m$ are the centers of $P_3$, whose open neighborhoods are twin leaf pairs that cannot be forced. Consequently, any successful $j$-set ($j \in \{3, 4, 5\}$) has either $0$ vertices in $R_m$ (counted by $a_j$) or $1$ vertex in $R_m$ together with a $(j-1)$-subset of $D$ counted by $b_{j-1}$ (giving $m b_{j-1}$ sets). This yields the claimed formulas, and $c_j = 0$ for $j \ge 6$ by Lemma~\ref{lem:basic}(ii).
+In $H^{(m)} = D \sqcup R_m$, the twin pairs are the leaf pairs of the $\lfloor m/3 \rfloor$ copies of $P_3$ together with the $K_2$ edge when $m \equiv 2 \pmod{3}$, totaling $\lfloor (m+1)/3 \rfloor$ pairs; hence $c_2 = \binom{n}{2} - \lfloor (m+1)/3 \rfloor$ by Proposition~\ref{prop:valley}(i). No vertex of $R_m$ can initiate a successful sequence from size $j \ge 3$, since the only vertices of degree at least $2$ in $R_m$ are $P_3$ centers whose open neighborhoods are unforceable twin pairs. Therefore every successful $j$-set ($j \in \{3, 4, 5\}$) has either $0$ vertices in $R_m$ (counted by $a_j$) or $1$ vertex in $R_m$ paired with a $(j-1)$-subset counted by $b_{j-1}$ (giving $m b_{j-1}$ sets). Lemma~\ref{lem:basic}(ii) gives $c_j = 0$ for $j \ge 6$.
 \end{proof}
 
-\begin{remark}[Uniqueness among all $6$-vertex trees]
-In \texttt{components/TREE.md}, the same closed-form analysis is extended to every $6$-vertex tree $T$ via its leaf count $\ell$, covering-pair count $f$, perfect-matching count $M$, adjacent-edge-pair count $u$, and $4$-vertex-subtree count $v$, yielding $p = 25 - f$ and $q = 30 - u - M$. Among all six non-isomorphic $6$-vertex trees (and indeed among all $2991$ multiset edge-covers of $X$ of size $5$), the $(1,1,3)$ tree is the unique tree satisfying $q > p$ (hence the unique one capable of producing $c_4 > c_3$ for large $m$).
+\begin{remark}[Uniqueness among $6$-vertex trees]
+In \texttt{components/TREE.md}, the same counting formulas are derived for every $6$-vertex tree $T$ in terms of its leaves, covering vertex pairs, perfect matchings, adjacent edge pairs, and $4$-vertex subtrees. Among all six unlabeled $6$-vertex trees (and all $2{,}991$ covering $5$-edge multisets on $X$), only the $(1,1,3)$ tree satisfies $b_3 > b_2$.
 \end{remark}
 
-\begin{corollary}[Upper bound $f(4) \le 45$ and valley-depth lower bounds]
+\begin{corollary}[Upper bound $f(4) \le 45$ and lower bounds on $M(n)$]
 \label{cor:upper}
-At $m = 34$ ($n = 45$), $H_{45} = D \sqcup 11 P_3 \sqcup K_1$ yields
+For $m = 34$ ($n = 45$), $H_{45} = D \sqcup 11 P_3 \sqcup K_1$ gives
 \[
   Z_{G_{45}}(x) = x^{45} + 45x^{44} + 979x^{43} + 974x^{42} + 989x^{41} + 314x^{40},
 \]
-with valley depth $\min(979 - 974,\, 989 - 974) = 5$, proving $f(4) \le 45$. For $46 \le n \le 51$ ($35 \le m \le 40$), $c_4 - c_3 = m - 19 = n - 30$ while $c_2 - c_3 \ge 17 > m - 19$, establishing $M(n) \ge n - 30$. For $8 \le n \le 44$, $H = K_5 \sqcup (n-5)K_1$ has $c_3 = c_4 = 0$, giving $M(n) \ge 0$.
+with valley depth $\min(979 - 974,\, 989 - 974) = 5$, whence $f(4) \le 45$. For every $m \ge 34$ ($n = 11 + m \ge 45$), we have $c_4 - c_3 = m - 19 \ge 15 > 0$, while $c_2 - c_3$ equals $5$ at $m = 34$ and increases by $(11 + m) - (\lfloor(m+2)/3\rfloor - \lfloor(m+1)/3\rfloor) - 24 \ge m - 14 \ge 20$ when $m$ increases by $1$; hence $G^{(m)}$ is non-unimodal for all $n \ge 45$. In particular, for $46 \le n \le 51$ ($35 \le m \le 40$), $c_2 - c_3 \ge 17 > m - 19 = n - 30$, giving $M(n) \ge n - 30$. For $8 \le n \le 44$, $H = K_5 \sqcup (n - 5)K_1$ has $c_3 = c_4 = 0$ and $c_2 > 0$, giving $M(n) \ge 0$.
 \end{corollary}
 
-\subsection{Standalone Lean~4 formal verification}
+\subsection{Lean~4 verification}
 
-Theorem~\ref{thm:lean} is implemented in \texttt{lean/ZF4/} without Mathlib or any third-party packages, compiling from scratch in under $8$ seconds on Lean~4.37.1:
+Theorem~\ref{thm:lean} is formalized in \texttt{lean/ZF4/} without external packages and compiles from scratch in under $8$ seconds on Lean~4.37.1:
 \begin{itemize}
-  \item \texttt{ZF4/Basic.lean}: defines \texttt{SimpleGraph}, \texttt{compl}, \texttt{deg}, \texttt{maxDeg}, \texttt{ForceStep}, \texttt{CanForce}, \texttt{HasCard} (cardinality via bijection with \texttt{Fin k}), \texttt{zfPolyCoeff}, \texttt{Unimodal}, downward closure (\texttt{CanForce.subset}), the upper bound $|W| > \Delta(H)+1 \implies \neg\texttt{CanForce}$, and the twin characterization of pairs.
-  \item \texttt{ZF4/Core11.lean}: defines $D$ via the bipartition $X \sqcup Y$, proves the exact characterization of \texttt{CoreReducible} and \texttt{CoreInNbhd}, and establishes $(a_3, a_4, a_5) = (158, 139, 42)$ and $(b_2, b_3, b_4) = (24, 25, 8)$ by finite kernel checks on \texttt{Fin 64} and \texttt{Fin 32}.
-  \item \texttt{ZF4/Witness45.lean}: defines $H_{45}$, proves \texttt{H45\_matches\_witness45Edges} (edge-for-edge agreement with all $42$ edges of \texttt{search/witness45.json}), proves the exact exterior-splitting characterization of \texttt{CanForce G45}, and derives \texttt{witness45\_exact\_poly} and \texttt{exists\_non\_unimodal\_maxDeg4\_45}.
+  \item \texttt{ZF4/Basic.lean}: defines \texttt{SimpleGraph}, \texttt{compl}, \texttt{deg}, \texttt{maxDeg}, \texttt{ForceStep}, \texttt{CanForce}, \texttt{HasCard}, \texttt{zfPolyCoeff}, and \texttt{Unimodal}, together with downward closure, the bound $|W| > \Delta(H) + 1 \implies \neg\texttt{CanForce}$, and the twin criterion for pairs.
+  \item \texttt{ZF4/Core11.lean}: constructs $D$ via $X \sqcup Y$, characterizes \texttt{CoreReducible} and \texttt{CoreInNbhd}, and computes $(a_3, a_4, a_5) = (158, 139, 42)$ and $(b_2, b_3, b_4) = (24, 25, 8)$ by finite checks on \texttt{Fin 64} and \texttt{Fin 32}.
+  \item \texttt{ZF4/Witness45.lean}: defines $H_{45}$, proves edge-for-edge agreement with the $42$ edges of \texttt{search/witness45.json} (\texttt{H45\_matches\_witness45Edges}), proves the exterior-splitting characterization of \texttt{CanForce G45}, and establishes \texttt{witness45\_exact\_poly} and \texttt{exists\_non\_unimodal\_maxDeg4\_45}.
 \end{itemize}
-Independent forward enumeration of all $\binom{45}{j}$ subsets ($j \le 5$, including $1{,}221{,}759$ five-element subsets) in \texttt{audit/check45.py} and backward layer generation in \texttt{search/witness.py} yield the identical coefficient vector.
+Independent forward enumeration of all $\binom{45}{j}$ subsets for $j \le 5$ (including $1{,}221{,}759$ sets of size $5$) in \texttt{audit/check45.py} and backward layer generation in \texttt{search/witness.py} produce the same coefficients.
 
 \section{Component Decomposition and Pair-Graph Bounds}
 \label{sec:decomp}
 
-Throughout Sections~\ref{sec:decomp}--\ref{sec:classification}, assume $8 \le n \le 51$ and $\Delta(H) \le 4$. Then $\delta(G) \ge n - 5 \ge 3 > 0$, so $G$ has no isolated vertices.
+Throughout Sections~\ref{sec:decomp}--\ref{sec:classification}, assume $8 \le n \le 51$ and $\Delta(H) \le 4$, so $\delta(G) \ge n - 5 \ge 3$ and $G$ has no isolated vertices.
 
-\subsection{Connected-component decomposition and optimal exterior cost}
+\subsection{Component decomposition and optimal exterior cost}
 
-Fix a nontrivial connected component $D$ of $H$ of order $k = |V(D)| \ge 2$. Let $a_j(D)$ count the $j$-element subsets of $V(D)$ reducible to at most one white vertex using forcing steps inside $\comp{D}$, and let $b_j(D)$ count those among them that are contained in at least one open neighborhood $N_D(u)$ ($u \in V(D)$). Write $P_D$ for the successful neighborhood pair graph on $V(D)$ and $Q_D$ for the family of successful neighborhood triples in $D$. Set
-\[
-  \tau_D = \binom{k}{2} - a_2(D),\quad p_D = |E(P_D)| = b_2(D),\quad q_D = |Q_D| = b_3(D),
-\]
-\[
-  A_D = a_3(D) + (n - k) p_D,\qquad B_D = a_4(D) + (n - k) q_D.
-\]
+For a nontrivial connected component $C$ of $H$ of order $k = |V(C)| \ge 2$, let $a_j(C)$ count the $j$-element subsets of $V(C)$ reducible to at most one white vertex by forcing steps inside $\comp{C}$, and let $b_j(C)$ count those among them contained in at least one open neighborhood $N_C(u)$ ($u \in V(C)$). Write $P_C$ for the graph on $V(C)$ of successful neighborhood pairs and $Q_C$ for the family of successful neighborhood triples in $C$. Set
+\begin{align*}
+  \tau_C &= \binom{k}{2} - a_2(C), & p_C &= |E(P_C)| = b_2(C), & q_C &= |Q_C| = b_3(C),\\
+  A_C &= a_3(C) + (n - k) p_C, & B_C &= a_4(C) + (n - k) q_C.
+\end{align*}
 
 \begin{proposition}[Component decomposition]
 \label{prop:decomp}
-If $H$ has $r_0$ isolated vertices and nontrivial connected components $D_1, \dots, D_s$, then
-\[
-  c_2 = \binom{n}{2} - \binom{r_0}{2} - \sum_{i=1}^{s} \tau_{D_i},\quad
-  c_3 = \sum_{i=1}^{s} A_{D_i},\quad
-  c_4 = \sum_{i=1}^{s} B_{D_i},\quad
-  c_5 = \sum_{i=1}^{s} \bigl(a_5(D_i) + (n - |V(D_i)|)\, b_4(D_i)\bigr).
-\]
+If $H$ has $r$ isolated vertices and nontrivial connected components $C_1, \dots, C_t$, then
+\begin{align*}
+  c_2 &= \binom{n}{2} - \binom{r}{2} - \sum_{i=1}^{t} \tau_{C_i}, &
+  c_3 &= \sum_{i=1}^{t} A_{C_i},\\
+  c_4 &= \sum_{i=1}^{t} B_{C_i}, &
+  c_5 &= \sum_{i=1}^{t} \bigl(a_5(C_i) + (n - |V(C_i)|)\, b_4(C_i)\bigr).
+\end{align*}
 \end{proposition}
 
 \begin{proof}
-Two vertices in different components are twins iff both are isolated in $H$, giving the formula for $c_2$. For $j \ge 3$, the first forcing step $u \to v$ requires $W \setminus \{v\} \subseteq N_H(u)$, so at least $j - 1 \ge 2$ white vertices lie in the component $D$ containing $u$. This component contains a strict majority of $W$ and is therefore uniquely determined. If $W \subseteq V(D)$, vertices outside $D$ cannot force while $\ge 2$ white vertices remain in $D$, while the final single white vertex is always forceable in $G$; hence $W$ succeeds iff it is counted by $a_j(D)$. If $W$ has one vertex $x \notin V(D)$, then $x$ must be forced first, which is possible iff $W \setminus \{x\}$ is counted by $b_{j-1}(D)$.
+Two vertices in distinct components are twins iff both are isolated in $H$, giving $c_2$. For $j \ge 3$, a first forcing step $u \to v$ requires $W \setminus \{v\} \subseteq N_H(u)$, so at least $j - 1 \ge 2$ white vertices lie in the component $C$ of $u$. Because $j - 1 > j/2$, this component $C$ is unique. If $W \subseteq V(C)$, no vertex outside $C$ can force while at least two white vertices remain in $C$, whereas the final single white vertex is always forceable in $G$; thus $W$ succeeds iff it is counted in $a_j(C)$. If $W$ has one vertex $x \notin V(C)$, then $x$ must be forced first, which is possible iff $W \setminus \{x\}$ is counted in $b_{j-1}(C)$.
 \end{proof}
 
 \begin{proposition}[Optimal exterior packing bound]
 \label{prop:packing}
-For every nontrivial connected component $D$ of $H$ of order $k$,
+For every nontrivial connected component $C$ of $H$ of order $k$,
 \begin{equation}
 \label{eq:packing}
-  c_2 - c_3 \le \binom{n}{2} - \tau_D - A_D - \left\lfloor \frac{n - k + 1}{3} \right\rfloor,
+  c_2 - c_3 \le \binom{n}{2} - \tau_C - A_C - \left\lfloor \frac{n - k + 1}{3} \right\rfloor,
 \end{equation}
-with equality attained when the exterior $H \setminus D$ is $R_{n-k}$. Consequently, if the valley depth exceeds a nonnegative integer $m_n$, then every positive-contribution component ($B_D > A_D$) must satisfy
+with equality when $H \setminus C \cong R_{n-k}$. Consequently, if the valley depth exceeds a nonnegative integer $\mu_n$, then every positive-contribution component ($B_C > A_C$) satisfies
 \begin{equation}
 \label{eq:pos-comp}
-  B_D > A_D \qquad\text{and}\qquad A_D + \left\lfloor \frac{n - k + 1}{3} \right\rfloor < \binom{n}{2} - m_n.
+  B_C > A_C \qquad\text{and}\qquad A_C + \left\lfloor \frac{n - k + 1}{3} \right\rfloor < \binom{n}{2} - \mu_n.
 \end{equation}
 \end{proposition}
 
 \begin{proof}
-In any nontrivial connected component $F$ of order $s$, connecting pairs of distinct vertices sharing a common neighbor forms the even-walk reachability graph, which has at most two connected components (by splitting even walks into $2$-step segments) and hence at least $s - 2$ edges. Every such edge is either a twin pair (counted in $\tau_F$) or an edge of $P_F$ (counted in $p_F$). Since $F \neq D$ implies $n - s \ge k \ge 2$, we have $\tau_F + A_F \ge \tau_F + p_F \ge s - 2$. For $s \ge 3$ this is at least $s/3$, while for $s = 2$ we have $\tau_F = 1 \ge 2/3$. For the $r_0$ isolated vertices, $\binom{r_0}{2} \ge (r_0 - 1)/3$ for every integer $r_0 \ge 0$. Summing over $H \setminus D$ gives $\binom{r_0}{2} + \sum_{F \neq D} (\tau_F + A_F) \ge \lceil (n - k - 1)/3 \rceil = \lfloor (n - k + 1)/3 \rfloor$, proving~\eqref{eq:packing}. Dropping $\tau_D \ge 0$ yields~\eqref{eq:pos-comp}.
+In any nontrivial connected component $F$ of order $s$, joining distinct vertices that share a common neighbor produces the even-walk reachability graph, which has at most two components (by splitting even walks into $2$-step segments) and therefore at least $s - 2$ edges. Each edge is either a twin pair (counted in $\tau_F$) or an edge of $P_F$ (counted in $p_F$). Since $F \neq C$ implies $n - s \ge k \ge 2$, we have $\tau_F + A_F \ge \tau_F + p_F \ge s - 2 \ge s/3$ for $s \ge 3$, while $\tau_F = 1 \ge 2/3$ for $s = 2$. For the $r$ isolated vertices, $\binom{r}{2} \ge (r - 1)/3$ holds for all integers $r \ge 0$. Summing over $H \setminus C$ yields $\binom{r}{2} + \sum_{F \neq C} (\tau_F + A_F) \ge \lceil (n - k - 1)/3 \rceil = \lfloor (n - k + 1)/3 \rfloor$, giving~\eqref{eq:packing}. Dropping $\tau_C \ge 0$ gives~\eqref{eq:pos-comp}.
 \end{proof}
 
-\begin{lemma}[Connected components of the pair graph $P$]
+\begin{lemma}[Components of the pair graph $P$]
 \label{lem:P-comp}
-Fix a connected component $D$ of $H$ of order $k$. If $p = |E(P)| > 0$, then $P$ has no isolated vertices and has either $1$ or $2$ connected components; it has $2$ components (precisely the two bipartition sides) if and only if $D$ is bipartite. In particular, $k \le p + 2$.
+Let $C$ be a connected component of $H$ of order $k$. If $p = |E(P_C)| > 0$, then $P_C$ has no isolated vertices and has either $1$ or $2$ connected components, with $2$ components (the bipartition classes of $C$) if and only if $C$ is bipartite. In particular, $k \le p + 2$.
 \end{lemma}
 
 \begin{proof}
-Suppose $v$ were isolated in $P$ and let $T$ be its twin class in $D$. For every $u \in N_D(v)$, any $w \in N_D(u) \setminus \{v\}$ shares the common neighbor $u$ with $v$; since $vw \notin E(P)$, $w$ must be a twin of $v$, so $N_D(u) \subseteq T$. If $T$ contains an edge, $T$ is a clique and no vertex of $T$ has neighbors outside $T$, forcing $D = T$ (complete graph) by connectivity. If $T$ is independent, then $D$ is the complete bipartite graph between $T$ and $N_D(v)$. In both cases $p = 0$, a contradiction.
+Suppose $v$ were isolated in $P_C$ with twin class $T$ in $C$. For every $u \in N_C(v)$ and $w \in N_C(u) \setminus \{v\}$, $v$ and $w$ share the neighbor $u$, so $vw \notin E(P_C)$ forces $w \in T$, whence $N_C(u) \subseteq T$. If $T$ contains an edge, then $T$ is a clique with no edges leaving $T$, so $C = T$ by connectivity. If $T$ is independent, then $C$ is the complete bipartite graph between $T$ and $N_C(v)$. Both cases give $p = 0$, a contradiction.
 
-Now $P$ is obtained from the common-neighbor graph on $V(D)$ by deleting twin edges. Because twin vertices have identical non-empty neighborhoods in $P$, deleting a twin edge preserves connectivity in $P$. Thus $P$ has the same connected components as the even-walk reachability graph on $D$: two components iff $D$ is bipartite, and one component otherwise. Since $P$ has at most $2$ components on $k$ vertices, $p \ge k - 2$.
+The graph $P_C$ is obtained from the common-neighbor graph on $V(C)$ by deleting twin edges. Since twins share identical nonempty neighborhoods in $P_C$, deleting a twin edge preserves connectivity. Thus $P_C$ has the same connected components as the even-walk reachability graph on $C$: two components iff $C$ is bipartite, and one otherwise. Having at most two components on $k$ vertices forces $p \ge k - 2$.
 \end{proof}
 
 \subsection{Stronger triple lower bounds and quadruple upper bounds}
 
-Fix a component $D$ with pair graph $P$ ($p = |E(P)| > 0$) and neighborhood triple family $Q$ ($q = |Q|$). Let $d_v = \deg_P(v)$, $W = \sum_{v \in V(D)} \binom{d_v}{2}$, $t = \#\{\text{triangles in } P\}$, and $q_e = |\{U \in Q : e \subset U\}|$ for $e \in E(P)$. Since every $U \in Q$ induces a triangle in $P$, we have $t \ge q$ and $\sum_{e \in E(P)} q_e = 3q$.
+Fix a nontrivial connected component $C$ of $H$ with pair graph $P = P_C$ ($p = |E(P)| > 0$) and triple family $Q = Q_C$ ($q = |Q|$). Let $d_v = \deg_P(v)$, $W_P = \sum_{v \in V(C)} \binom{d_v}{2}$, $t = \#\{\text{triangles in } P\}$, and $q_e = |\{U \in Q : e \subset U\}|$ for $e \in E(P)$. Every $U \in Q$ induces a triangle in $P$, so $t \ge q$ and $\sum_{e \in E(P)} q_e = 3q$.
 
 \begin{proposition}[Pair-graph inequalities]
 \label{prop:pair-bounds}
-For any connected component $D$ of $H$ with $p > 0$,
+For any connected component $C$ of $H$ with $p > 0$,
 \begin{align}
-  3 A &\ge \alpha(n)\, p, \qquad \alpha(n) := \max\{n - 5,\, 2n - 21,\, 3n - 48\}, \label{eq:coarse}\\
-  A &\ge (n - 4)p - W + t + q \ge (n - 4)p - W + 2q, \label{eq:A-strong}\\
-  B &\le (n - 3)q - \frac{1}{2} \sum_{e \in E(P)} \binom{q_e}{2}, \label{eq:B-strong}\\
+  3 A_C &\ge \alpha(n)\, p, \qquad \alpha(n) := \max\{n - 5,\, 2n - 21,\, 3n - 48\}, \label{eq:coarse}\\
+  A_C &\ge (n - 4)p - W_P + t + q \ge (n - 4)p - W_P + 2q, \label{eq:A-strong}\\
+  B_C &\le (n - 3)q - \frac{1}{2} \sum_{e \in E(P)} \binom{q_e}{2}, \label{eq:B-strong}\\
   3 q &\le 4 p. \label{eq:ratio}
 \end{align}
 \end{proposition}
 
 \begin{proof}
-\emph{Proof of~\eqref{eq:coarse}.} In the fixed-center expansion of Lemma~\ref{lem:baseline-P}, if a $3$-set is generated $a \in \{0,1,2,3\}$ times, then $1 \ge a/3$, $1 \ge (2a - \binom{a}{2})/3$, and $1 \ge a - \binom{a}{2}$. Using $W \le 11p$ gives $3A \ge (n - 5)p$, $3A \ge (2(n-5) - 11)p = (2n - 21)p$, and $3A \ge 3(n - 16)p = (3n - 48)p$.
+\emph{Proof of~\eqref{eq:coarse}.} In the fixed-center expansion of Lemma~\ref{lem:baseline-P}, if a $3$-set is generated $a \in \{0,1,2,3\}$ times, then $1 \ge a/3$, $1 \ge (2a - \binom{a}{2})/3$, and $1 \ge a - \binom{a}{2}$. Using $W_P \le 11p$ gives $3A_C \ge (n - 5)p$, $3A_C \ge (2n - 21)p$, and $3A_C \ge (3n - 48)p$.
 
-\emph{Proof of~\eqref{eq:A-strong}.} Every successful $3$-set counted in $A$ contains at least one edge of $P$. Let $F$ count the \emph{failing} $3$-sets that contain at least one edge of $P$. Inclusion--exclusion over the $1$-, $2$-, and $3$-edge $3$-sets gives the exact identity
+\emph{Proof of~\eqref{eq:A-strong}.} Every successful $3$-set counted in $A_C$ contains at least one edge of $P$. Let $F$ count the failing $3$-sets of $V(H)$ that contain at least one edge of $P$. Three-term inclusion--exclusion over the edges of $P$ gives the identity
 \[
-  A = (n - 2)p - W + t - F.
+  A_C = (n - 2)p - W_P + t - F.
 \]
-For $e \in E(P)$, let $\lambda_e \in \{1,2,3\}$ be its number of centers in $D$, and let $b_e$ be the number of vertices $x$ such that $e \cup \{x\}$ fails, of which $r$ are themselves centers of $e$. Any failing extension $x$ must lie in the closed neighborhood of every center of $e$ (otherwise a center forces $x$). Thus $b_e \le 3$. Removing $e$ from the $\lambda_e$ open neighborhoods leaves at most $2\lambda_e$ slots; failing extensions consume at least $\lambda_e b_e - r$ slots, while each $U \in Q$ containing $e$ requires a distinct remaining slot. Hence
+For $e \in E(P)$, let $\lambda_e \in \{1,2,3\}$ be its number of centers in $C$, and let $b_e$ be the number of vertices $x$ such that $e \cup \{x\}$ fails, of which $s_e \le \min(\lambda_e, b_e)$ are themselves centers of $e$. Any failing extension $x$ lies in $N_C[u]$ for every center $u$ of $e$ (otherwise $u$ forces $x$), so $b_e \le 3$. Removing $e$ from the $\lambda_e$ open neighborhoods leaves at most $2\lambda_e$ positions; failing extensions occupy at least $\lambda_e b_e - s_e$ of them, while each $U \in Q$ containing $e$ uses a distinct remaining position. Hence
 \[
-  q_e \le 2\lambda_e - \lambda_e b_e + r, \qquad r \le \min(\lambda_e, b_e).
+  q_e \le 2\lambda_e - \lambda_e b_e + s_e \qquad \bigl(s_e \le \min(\lambda_e, b_e)\bigr).
 \]
-For $b_e = 0, 1, 2, 3$, this gives $q_e \le 6, 4, 2, 0$ in general, and $q_e \le 2, 2, 1, 0$ when $\lambda_e = 1$.
+For $b_e = 0, 1, 2, 3$, this implies $q_e \le 6, 4, 2, 0$ in general, and $q_e \le 2, 2, 1, 0$ when $\lambda_e = 1$.
 
-Now partition failing $3$-sets containing a $P$-edge into two classes. If a failing $3$-set lies in some open neighborhood of $D$ and contains a $P$-edge $\{u,v\}$, then because being twins is an equivalence relation, the third vertex $x$ cannot be twin to both $u$ and $v$, so the $3$-set contains at least \emph{two} $P$-edges. If a failing $3$-set containing $e \in E(P)$ lies in no open neighborhood, then its third vertex must be the unique center of $e$, forcing $\lambda_e = 1$; at most one such $3$-set exists per $\lambda_e = 1$ edge. Therefore
+Write $F = F_1 + F_2$, where $F_1$ counts failing $3$-sets that lie in some open neighborhood of $C$ and $F_2$ counts those that do not. Any $3$-set counted in $F_1$ contains a $P$-edge $\{u,v\}$; by transitivity of twinship, its third vertex cannot be twin to both $u$ and $v$, so the $3$-set contains at least two edges of $P$. Any $3$-set counted in $F_2$ containing $e \in E(P)$ must have $\lambda_e = 1$ with third vertex equal to the unique center of $e$, contributing at most one such set per $\lambda_e = 1$ edge. Writing $b_e = b_e^{(1)} + b_e^{(2)}$ accordingly, we have $2 F_1 \le \sum_e b_e^{(1)}$ and $2 F_2 \le \sum_e (b_e^{(2)} + \mathbf{1}_{\lambda_e = 1})$, whence
 \[
   F \le \sum_{e \in E(P)} \frac{b_e + \mathbf{1}_{\lambda_e = 1}}{2}
     \le \sum_{e \in E(P)} \left(2 - \frac{q_e}{3}\right) = 2p - q,
 \]
-where the second inequality is verified directly over all $(b_e, \mathbf{1}_{\lambda_e=1})$ cases above. Substituting into $A = (n - 2)p - W + t - F$ yields~\eqref{eq:A-strong}.
+where the second inequality holds in every $(b_e, \mathbf{1}_{\lambda_e=1})$ case above. Substituting into $A_C = (n - 2)p - W_P + t - F$ gives~\eqref{eq:A-strong}.
 
-\emph{Proof of~\eqref{eq:B-strong}.} Every $4$-set counted in $B$ contains at least one member of $Q$. For any $4$-set containing $a \in \{0,1,2,3,4\}$ members of $Q$, we have $\mathbf{1}_{a > 0} \le a - \frac{1}{2}\binom{a}{2}$. Two distinct $U_1, U_2 \in Q$ lie in a common $4$-set iff $|U_1 \cap U_2| = 2$, in which case their intersection is an edge $e \in E(P)$ and their union uniquely determines the $4$-set. Summing over all $4$-sets gives~\eqref{eq:B-strong}.
+\emph{Proof of~\eqref{eq:B-strong}.} Every $4$-set counted in $B_C$ contains at least one member of $Q$. For any $4$-subset $W \subseteq V(H)$ containing $a_W \in \{0,1,2,3,4\}$ members of $Q$, we have $\mathbf{1}_{a_W > 0} \le a_W - \frac{1}{2}\binom{a_W}{2}$. Two distinct $U_1, U_2 \in Q$ lie in a common $4$-set iff $|U_1 \cap U_2| = 2$, in which case their intersection is an edge $e \in E(P)$ and their union is $U_1 \cup U_2$. Summing over all $4$-subsets $W \subseteq V(H)$ gives $\sum_W a_W = (n - 3)q$ and $\sum_W \binom{a_W}{2} = \sum_{e \in E(P)} \binom{q_e}{2}$, proving~\eqref{eq:B-strong}.
 
-\emph{Proof of~\eqref{eq:ratio}.} For each $v \in V(D)$, let $h_v = |\{U \in Q : v \in U\}|$. Each of the at most $4$ neighbors of $v$ in $D$ contributes at most $\binom{3}{2} = 3$ triples containing $v$, and every triple is also determined by two $P$-neighbors of $v$; thus $h_v \le \min\{\binom{d_v}{2}, 12\} \le 2 d_v$. Summing over $v$ gives $3q = \sum_v h_v \le 2 \sum_v d_v = 4p$.
+\emph{Proof of~\eqref{eq:ratio}.} Let $h_v = |\{U \in Q : v \in U\}|$. Each of the at most $4$ neighbors of $v$ in $C$ yields at most $\binom{3}{2} = 3$ triples containing $v$, and each triple is determined by two $P$-neighbors of $v$; thus $h_v \le \min\{\binom{d_v}{2}, 12\} \le 2 d_v$. Summing over $v$ gives $3q = \sum_v h_v \le 2 \sum_v d_v = 4p$.
 \end{proof}
 
 \begin{remark}[Sharpness of $3q \le 4p$]
-The ratio $3q \le 4p$ is sharp: take the $14$-vertex $4$-regular bipartite graph on $\Z/7 \sqcup \Z/7$ in which left vertex $i$ is adjacent to all right vertices except $i, i+1, i+3$ (the complement of the Fano plane incidence graph). Every pair on the same side has $2$ common neighbors, giving $p = 42$ and $q = 56$. Equality in $3q \le 4p$ is completely characterized in \texttt{proof/bounds/README.md}.
+The ratio $3q \le 4p$ is sharp on the $14$-vertex $4$-regular bipartite graph on $\Z/7 \sqcup \Z/7$ in which left vertex $i$ is adjacent to all right vertices except $i, i+1, i+3$ (the Fano plane non-incidence graph used in~\cite{Destopirow2026}), where $p = 42$ and $q = 56$. Equality in $3q \le 4p$ is characterized in \texttt{proof/bounds/README.md}.
 \end{remark}
 
-If a connected component of $P$ has $u$ triples from $Q$ and at most $m$ edges capable of supporting $q_e > 0$, convexity of $x \mapsto \binom{x}{2}$ implies
+If a connected component of $P$ has $u$ triples from $Q$ and at most $m'$ edges capable of supporting $q_e > 0$, convexity of $x \mapsto \binom{x}{2}$ yields
 \[
-  \sum \binom{q_e}{2} \ge L(3u, m) := m \binom{\lfloor 3u/m \rfloor}{2} + (3u \bmod m) \lfloor 3u/m \rfloor \qquad (u > 0),
+  \sum \binom{q_e}{2} \ge L(3u, m') := m' \binom{\lfloor 3u/m' \rfloor}{2} + (3u \bmod m') \lfloor 3u/m' \rfloor \qquad (u > 0),
 \]
-and $L(0, m) := 0$.
+with $L(0, m') := 0$.
 
-\section{Exclusion of Large Components ($k \ge 14$) via Cycle Rank}
+\section{Exclusion of Large Components (\texorpdfstring{$k \ge 14$}{k >= 14}) via Cycle Rank}
 \label{sec:cycle-rank}
 
-\subsection{A sharp triangle bound from cycle rank}
+\subsection{A triangle bound from cycle rank}
 
-For a graph with $e$ edges, $s$ vertices, and $c$ connected components, let $r = e - s + c \ge 0$ be its cycle rank. Write $r = \binom{z}{2} + b$ uniquely with $z \ge 1$ and $0 \le b < z$, and define
+For a graph with $e$ edges, $s$ vertices, and $c$ connected components, let $\nu = e - s + c \ge 0$ be its cycle rank. Write $\nu = \binom{z}{2} + b$ uniquely with $z \ge 1$ and $0 \le b < z$, and define
 \[
-  K(r) := \binom{z}{3} + \binom{b}{2}, \qquad T(r) := r + K(r).
+  K(\nu) := \binom{z}{3} + \binom{b}{2}, \qquad T(\nu) := \nu + K(\nu).
 \]
 
 \begin{lemma}[Cycle-rank triangle bound]
 \label{lem:cycle-rank}
-Every simple graph of cycle rank $r$ contains at most $T(r)$ triangles.
+Every simple graph of cycle rank $\nu$ contains at most $T(\nu)$ triangles.
 \end{lemma}
 
 \begin{proof}
-We induct on the number of non-isolated vertices. Delete isolated vertices (which leaves $r$ and the triangle count unchanged). If no vertices remain, $r = 0$ and $T(0) = 0$. Otherwise, pick a vertex $v$ of minimum degree $d \ge 1$. Suppose deleting $v$ splits its connected component into $h \ge 1$ pieces, with $v$ having $d_1, \dots, d_h \ge 1$ neighbors in the respective pieces ($\sum_{j=1}^h d_j = d$). Then the cycle rank drops by $a := d - h \ge 0$, and the number of triangles containing $v$ is at most $\sum_{j=1}^h \binom{d_j}{2} \le \binom{a+1}{2}$ (since concentrating excess degrees into one term maximizes the sum of binomial coefficients).
+We induct on the number of non-isolated vertices. Deleting isolated vertices leaves $\nu$ and the triangle count unchanged. If no vertices remain, $\nu = 0$ and $T(0) = 0$. Otherwise, pick a vertex $v$ of minimum degree $d \ge 1$. Suppose deleting $v$ splits its component into $h \ge 1$ pieces, with $v$ having $d_1, \dots, d_h \ge 1$ neighbors in the respective pieces ($\sum_{j=1}^h d_j = d$). Then $\nu$ drops by $a := d - h \ge 0$, and the number of triangles containing $v$ is at most $\sum_{j=1}^h \binom{d_j}{2} \le \binom{a+1}{2}$.
 
-We claim $a \le z - 1$. If $d = 1$, then $a = 0 \le z - 1$. If $d \ge 2$, the component of $v$ has at least $d + 1$ vertices of minimum degree $\ge d$, so its cycle rank satisfies $r \ge \frac{(d+1)d}{2} - (d + 1) + 1 = \binom{d}{2}$; hence $d \le z$ and $a \le d - 1 \le z - 1$. Direct algebraic expansion of $K(r) - K(r - a)$ gives
+We claim $a \le z - 1$. If $d = 1$, then $a = 0 \le z - 1$. If $d \ge 2$, the component of $v$ has at least $d + 1$ vertices of minimum degree at least $d$, so its cycle rank satisfies $\nu \ge \frac{(d+1)d}{2} - (d + 1) + 1 = \binom{d}{2}$; hence $d \le z$ and $a \le d - 1 \le z - 1$. Expanding $K(\nu) - K(\nu - a)$ yields
 \[
-  K(r) - K(r - a) - \binom{a}{2} =
+  K(\nu) - K(\nu - a) - \binom{a}{2} =
   \begin{cases}
     a(b - a), & a \le b,\\
     (a - b)(z - 1 - a), & a > b,
   \end{cases}
 \]
-which is nonnegative in both cases. Therefore $T(r) - T(r - a) = a + K(r) - K(r - a) \ge a + \binom{a}{2} = \binom{a+1}{2}$, and the inductive hypothesis completes the proof.
+which is nonnegative in both cases. Thus $T(\nu) - T(\nu - a) = a + K(\nu) - K(\nu - a) \ge a + \binom{a}{2} = \binom{a+1}{2}$, and induction completes the proof.
 \end{proof}
 
-\subsection{Branch degree-sequence DP for $k \ge 14$}
+\subsection{Branch degree-sequence DP for \texorpdfstring{$k \ge 14$}{k >= 14}}
 
-Consider a single connected component (branch) of $P$ with $s \ge 2$ vertices and $e \ge s - 1$ edges. We enumerate all non-increasing integer partitions $12 \ge d_1 \ge \dots \ge d_s \ge 1$ of $2e$ with $d_1 \le s - 1$ satisfying the Erd\H{o}s--Gallai prefix inequalities
+Consider a single connected component (branch) of $P$ with $s \ge 2$ vertices and $e \ge s - 1$ edges. We enumerate all non-increasing integer partitions $12 \ge d_1 \ge \dots \ge d_s \ge 1$ of $2e$ with $d_1 \le s - 1$ passing the Erd\H{o}s--Gallai prefix inequalities
 \[
   \sum_{i=1}^{j} d_i \le j(j - 1) + \sum_{i > j} \min(d_i, j)
 \]
-at each block boundary $j$. Let $\ell$ be the number of degree-$1$ vertices (leaves). Any vertex $i$ with $d_i \ge 2$ is adjacent to at least $l_i = \max(0, d_i + 1 - s + \ell)$ leaves (set $l_i = 0$ if $d_i = 1$). Every leaf edge lies in no triangle of $P$; any $H$-center covering a non-triangle $P$-edge $\{v, w\}$ has its entire open neighborhood trapped inside the twin classes of $v$ and $w$, so it contributes zero triples to $Q$. Since each such center covers at most $3$ leaf edges incident to $v$, vertex $v$ can belong to at most
+at each constant-degree run boundary $j$. Let $\ell$ be the number of degree-$1$ vertices (leaves). Any vertex $i$ with $d_i \ge 2$ has at least $l_i = \max(0, d_i + 1 - s + \ell)$ leaf neighbors (set $l_i = 0$ if $d_i = 1$). Every leaf edge lies in no triangle of $P$; any $H$-center covering a non-triangle $P$-edge $\{v, w\}$ has its open neighborhood contained in the twin classes of $v$ and $w$, and therefore contributes zero triples to $Q$. Since each such center covers at most $3$ leaf edges incident to $v$, vertex $v$ belongs to at most
 \[
   U_i := \min\left\{ \binom{d_i}{2},\; 12 - 3 \left\lceil \frac{l_i}{3} \right\rceil \right\}
 \]
@@ -497,23 +496,23 @@ members of $Q$. Hence the number $u$ of $Q$-triples in this branch satisfies
 \[
   0 \le u \le \min\left\{ T(e - s + 1),\; \left\lfloor \frac{1}{3} \sum_{i=1}^{s} U_i \right\rfloor \right\}.
 \]
-For each triple $(s, e, u)$, the program \texttt{proof/branches.cpp} records the maxima over all passing partitions of
+For each triple $(s, e, u)$, the program \texttt{proof/branches.cpp} records the maxima over passing partitions of
 \[
   W_s := \sum_{i=1}^{s} \binom{d_i}{2}, \qquad J_s := 2 W_s - L(3u, e - \ell) \quad (\text{with } L = 0 \text{ when } s = 2).
 \]
-(Note that for $s \ge 3$ in a connected graph, the $\ell$ leaf edges are distinct and cannot participate in any triangle.)
+In a connected graph with $s \ge 3$, the $\ell$ leaf edges are distinct and lie in no triangle.
 
-For a full component $D$ of order $k \ge 14$, either $P$ has one branch $(k, p, q)$, or $D$ is bipartite and $P$ splits into two branches $(x, e, f)$ and $(y, p-e, q-f)$ with $2 \le x \le y$, $x + y = k$, $4x \ge k - 1$ (connectivity through the smaller side), $0 \le f \le 4y$, and $0 \le q - f \le 4x$ (each center on the opposite side provides at most $\binom{4}{3} = 4$ triples). Taking maxima $\widehat{W}, \widehat{J}$ over all valid single- and two-branch decompositions, Proposition~\ref{prop:pair-bounds} gives
+For a component $C$ of order $k \ge 14$, either $P$ has one branch $(k, p, q)$, or $C$ is bipartite and $P$ splits into two branches $(x, e, q_1)$ and $(y, p-e, q-q_1)$ with $2 \le x \le y$, $x + y = k$, $4x \ge k - 1$ (connectivity across the smaller side), $0 \le q_1 \le 4y$, and $0 \le q - q_1 \le 4x$ (each opposite-side vertex gives at most $\binom{4}{3} = 4$ triples). Taking maxima $\widehat{W}_P, \widehat{J}$ over valid single- and two-branch decompositions, Proposition~\ref{prop:pair-bounds} yields
 \[
-  A \ge A_* := \max\left\{ \left\lceil \frac{\alpha(n) p}{3} \right\rceil,\; (n - 4)p + 2q - \widehat{W} \right\},
+  A_C \ge A_* := \max\left\{ \left\lceil \frac{\alpha(n) p}{3} \right\rceil,\; (n - 4)p + 2q - \widehat{W}_P \right\},
   \qquad
-  2(B - A) \le 2\bigl((n - 5)q - (n - 4)p\bigr) + \widehat{J}.
+  2(B_C - A_C) \le 2\bigl((n - 5)q - (n - 4)p\bigr) + \widehat{J}.
 \]
-Any $(n, k, p, q)$ with $2((n-5)q - (n-4)p) + \widehat{J} \le 0$ or $A_* + \lfloor(n-k+1)/3\rfloor \ge \binom{n}{2} - m_n$ is rigorously eliminated, where $m_n$ is the target lower bound from Corollary~\ref{cor:upper}. By~\eqref{eq:coarse} and $A < \binom{n}{2}$, $p \le 36$ for all $14 \le n \le 51$ ($p \le 34$ for $n \le 45$).
+Any $(n, k, p, q)$ with $2((n-5)q - (n-4)p) + \widehat{J} \le 0$ or $A_* + \lfloor(n-k+1)/3\rfloor \ge \binom{n}{2} - \mu_n$ is ruled out, where $\mu_n$ is the lower bound from Corollary~\ref{cor:upper}. By~\eqref{eq:coarse} and $A_C < \binom{n}{2}$, we have $p \le 36$ for $14 \le n \le 51$ ($p \le 34$ for $n \le 45$).
 
 \medskip
-\noindent\textbf{Computational Result 5.1 (\texttt{proof/branches.cpp --through-51}).}
-Examining $6{,}032{,}641$ degree partitions and $173{,}914$ combined states in exact integer arithmetic produces the surviving state counts in Table~\ref{tab:branches}. In particular, \textbf{zero states survive for $14 \le n \le 45$}, and every surviving state for $46 \le n \le 51$ satisfies
+\noindent\textbf{Computation 5.1 (\texttt{proof/branches.cpp --through-51}).}
+Checking $6{,}032{,}641$ degree partitions and $173{,}914$ combined states in integer arithmetic yields the surviving state counts in Table~\ref{tab:branches}. No states survive for $14 \le n \le 45$, and every surviving state for $46 \le n \le 51$ satisfies
 \begin{equation}
 \label{eq:narrow}
   k \in \{14, 15\},\quad 25 \le p \le 28,\quad \max(25, p - 1) \le q \le 30,\quad A_* \ge 1000.
@@ -529,40 +528,40 @@ Total order $n$ & $14\text{--}45$ & $46$ & $47$ & $48$ & $49$ & $50$ & $51$ \\
 Surviving states $(k,p,q)$ & $0$ & $1$ & $3$ & $6$ & $9$ & $15$ & $22$ \\
 \bottomrule
 \end{tabular}
-\caption{Surviving $(k, p, q)$ states from the cycle-rank integer DP for $k \ge 14$.}
+\caption{Surviving $(k, p, q)$ states from the cycle-rank DP for $k \ge 14$.}
 \label{tab:branches}
 \end{table}
 
-\section{Finite Component Enumeration and Proof of Theorem~\ref{thm:main}}
+\section{Finite Component Enumeration and Proof of the Main Theorem}
 \label{sec:enum}
 
-\subsection{Connected-graph generator and exact coverage}
+\subsection{Connected-graph generator}
 
-The bitset counter and generator \texttt{components/catalog.cpp} enumerates connected simple graphs $D$ of order $k$ with $\Delta(D) \le 4$ (allowing isomorphic duplicates, never omitting any isomorphism class) using a BFS discovery-order labeling:
+The program \texttt{components/catalog.cpp} enumerates connected simple graphs $C$ of order $k$ with $\Delta(C) \le 4$ (allowing isomorphic duplicates while covering every isomorphism class) by a BFS discovery-order labeling:
 \begin{enumerate}
-  \item Fix $\Delta = \Delta(D) \in \{1,2,3,4\}$ and pick a root of degree $\Delta$ maximizing the neighbor-degree multiplicity vector lexicographically (highest degree first).
-  \item Before processing vertex $i$, all rows $< i$ are finalized and every discovered vertex has an assigned final degree. Row $i$ chooses its edges to already-discovered vertices $> i$, and assigns newly discovered neighbors consecutively in non-increasing order of final degree.
-  \item Among pending vertices sharing the same final degree and identical adjacency to finalized rows $< i$, labels are freely permutable; hence choosing any given number of neighbors from such a sibling block need only select a prefix of the block.
+  \item Fix $\Delta = \Delta(C) \in \{1,2,3,4\}$ and pick a root of degree $\Delta$ maximizing its neighbor-degree multiplicity vector lexicographically (highest degree first).
+  \item Before processing vertex $i$, rows $< i$ are fixed and every discovered vertex has an assigned final degree. Row $i$ selects edges to already-discovered vertices $> i$ and assigns newly discovered neighbors consecutively in non-increasing order of final degree.
+  \item Among pending vertices sharing the same final degree and identical adjacency to rows $< i$, labels are freely permutable, so choosing any number of neighbors from such a block requires only selecting a prefix.
 \end{enumerate}
-Any target connected graph $D$ can be relabeled inductively along these rules, proving that at least one branch reaches a graph isomorphic to $D$. For each completed graph, the bitset counter computes the exact profile $(k, \Delta(D), \tau, a_3, a_4, p, q)$ directly from the first-step rules.
+Inductive relabeling of any connected target graph $C$ shows that at least one branch reaches an isomorphic copy of $C$. For each graph, the bitset counter computes $(k, \Delta(C), \tau_C, a_3(C), a_4(C), p_C, q_C)$ directly from the first-step forcing rules.
 
-\subsection{Complete enumeration for $2 \le k \le 12$}
+\subsection{Enumeration for \texorpdfstring{$2 \le k \le 12$}{2 <= k <= 12}}
 
-For $2 \le k \le 12$, \texttt{catalog} runs without additional degree pruning, producing $748{,}584$ distinct profiles across all $2 \le k \le 12$. As an independent check, \texttt{audit/enumerate.cpp} generates all connected graphs of order $k \le 12$ and maximum degree $\le 4$ by incremental vertex addition with canonical labeling; the exact unlabeled graph counts and profile sets match entry-for-entry (Table~\ref{tab:small}).
+For $2 \le k \le 12$, \texttt{catalog} produces $748{,}584$ distinct profiles without extra degree pruning. An independent canonical-labeling generator (\texttt{audit/enumerate.cpp}) constructs all unlabeled connected graphs of order $k \le 12$ with $\Delta \le 4$ by minimum-degree vertex addition; its profile sets and unlabeled counts match entry-for-entry (Table~\ref{tab:small}).
 
 \begin{table}[ht]
 \centering
 \small
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
-$k$ & Generated records & Unlabeled connected graphs & Distinct profiles & $\min_{8\le n\le 44,\, B>A} \bigl(A - \binom{n}{2}\bigr)$ \\
+$k$ & Generated records & Unlabeled connected graphs & Distinct profiles & $\min_{8\le n\le 44,\, B_C>A_C} \bigl(A_C - \binom{n}{2}\bigr)$ \\
 \midrule
-$2$ & $1$ & $1$ & $1$ & no $B>A$ \\
-$3$ & $2$ & $2$ & $2$ & no $B>A$ \\
-$4$ & $6$ & $6$ & $6$ & no $B>A$ \\
-$5$ & $24$ & $21$ & $19$ & no $B>A$ \\
-$6$ & $123$ & $78$ & $72$ & no $B>A$ \\
-$7$ & $739$ & $353$ & $317$ & no $B>A$ \\
+$2$ & $1$ & $1$ & $1$ & no $B_C>A_C$ \\
+$3$ & $2$ & $2$ & $2$ & no $B_C>A_C$ \\
+$4$ & $6$ & $6$ & $6$ & no $B_C>A_C$ \\
+$5$ & $24$ & $21$ & $19$ & no $B_C>A_C$ \\
+$6$ & $123$ & $78$ & $72$ & no $B_C>A_C$ \\
+$7$ & $739$ & $353$ & $317$ & no $B_C>A_C$ \\
 $8$ & $5{,}508$ & $1{,}929$ & $1{,}604$ & $67$ \\
 $9$ & $47{,}127$ & $12{,}207$ & $8{,}520$ & $45$ \\
 $10$ & $467{,}082$ & $89{,}402$ & $42{,}596$ & $59$ \\
@@ -570,18 +569,18 @@ $11$ & $5{,}164{,}310$ & $739{,}335$ & $167{,}958$ & $4$ \\
 $12$ & $62{,}824{,}516$ & $6{,}800{,}637$ & $527{,}489$ & $115$ \\
 \bottomrule
 \end{tabular}
-\caption{Exact enumeration of connected graphs of order $2 \le k \le 12$ with $\Delta(D) \le 4$.}
+\caption{Enumeration of connected graphs of order $2 \le k \le 12$ with $\Delta(C) \le 4$.}
 \label{tab:small}
 \end{table}
 
-Evaluating all $748{,}584$ profiles in exact integer arithmetic (\texttt{proof/small.py}) shows:
+Evaluating all $748{,}584$ profiles in integer arithmetic (\texttt{proof/small.py}) shows:
 \begin{itemize}
-  \item For $8 \le n \le 44$, every profile with $B_D > A_D$ satisfies $A_D \ge \binom{n}{2} + 4 > \binom{n}{2}$.
+  \item For $8 \le n \le 44$, every profile with $B_C > A_C$ satisfies $A_C \ge \binom{n}{2} + 4$.
   \item For $45 \le n \le 51$, defining
   \[
-    U_D(n) := \min\left\{\binom{n}{2} - \tau_D - A_D - \left\lfloor \frac{n - k + 1}{3} \right\rfloor,\; B_D - A_D\right\},
+    U_C(n) := \min\left\{\binom{n}{2} - \tau_C - A_C - \left\lfloor \frac{n - k + 1}{3} \right\rfloor,\; B_C - A_C\right\},
   \]
-  every profile with $B_D > A_D$ satisfies the exact extrema in Table~\ref{tab:small-max}.
+  the extrema over all profiles with $B_C > A_C$ are given in Table~\ref{tab:small-max}.
 \end{itemize}
 
 \begin{table}[ht]
@@ -591,72 +590,72 @@ Evaluating all $748{,}584$ profiles in exact integer arithmetic (\texttt{proof/s
 \toprule
 Total order $n$ & $45$ & $46$ & $47$ & $48$ & $49$ & $50$ & $51$ \\
 \midrule
-$\min_{B_D > A_D} A_D$ & $974$ & $998$ & $1{,}022$ & $1{,}046$ & $1{,}070$ & $1{,}094$ & $1{,}118$ \\
-$\max_{B_D > A_D} U_D(n)$ & $5$ & $16$ & $17$ & $18$ & $19$ & $20$ & $21$ \\
+$\min_{B_C > A_C} A_C$ & $974$ & $998$ & $1{,}022$ & $1{,}046$ & $1{,}070$ & $1{,}094$ & $1{,}118$ \\
+$\max_{B_C > A_C} U_C(n)$ & $5$ & $16$ & $17$ & $18$ & $19$ & $20$ & $21$ \\
 \bottomrule
 \end{tabular}
 \caption{Extrema over all $748{,}584$ profiles of order $2 \le k \le 12$ at orders $45 \le n \le 51$.}
 \label{tab:small-max}
 \end{table}
 
-\subsection{Direct scan for $k = 13$ and focused scan for $k \in \{14, 15\}$}
+\subsection{Scans for \texorpdfstring{$k = 13$}{k = 13} and \texorpdfstring{$k \in \{14, 15\}$}{k in {14, 15}}}
 
-\noindent\textbf{Order $k = 13$.} For a fixed component $D$ of order $13$, the difference $A_D(n) - \binom{n}{2} = a_3 + (n - 13)p - \binom{n}{2}$ is concave in $n$, so it is negative for some $n \in [13, 51]$ only if it is negative at an endpoint $n = 13$ or $n = 51$. Combining with~\eqref{eq:coarse} forces
+\noindent\textbf{Order $k = 13$.} For a fixed $13$-vertex component $C$, the function $n \mapsto A_C(n) - \binom{n}{2} = a_3(C) + (n - 13)p_C - \binom{n}{2}$ is concave, so it is negative on $[13, 51]$ only if it is negative at $n = 13$ or $n = 51$. Applying~\eqref{eq:coarse} at $n = k = 13$ gives $3 a_3(C) \ge (k - 5) p_C = 8 p_C$, whence at $n = 51$ we also have $3 A_C(51) = 3 a_3(C) + 3(51 - 13)p_C \ge (3 \cdot 51 - 2 \cdot 13 - 5) p_C = 122 p_C$. Requiring $A_C(n) < \binom{n}{2}$ at one of the two endpoints forces
 \[
-  p \le \max\left\{\left\lfloor \frac{3\binom{13}{2} - 1}{13 - 5} \right\rfloor,\; \left\lfloor \frac{3\binom{51}{2} - 1}{3 \cdot 51 - 2 \cdot 13 - 5} \right\rfloor\right\} = 31.
+  p_C \le \max\left\{\left\lfloor \frac{3\binom{13}{2} - 1}{13 - 5} \right\rfloor,\; \left\lfloor \frac{3\binom{51}{2} - 1}{3 \cdot 51 - 2 \cdot 13 - 5} \right\rfloor\right\} = 31.
 \]
-Running \texttt{catalog} in \texttt{ZF\_SCAN} mode across $8$ shards (\texttt{build/scan13.log}) processes all $828{,}694{,}757$ complete $13$-vertex records: $32{,}958{,}042$ pass $p \le 31$, $12{,}472{,}280$ fail the endpoint nonnegativity check, and \textbf{$0$ records} satisfy $B_D > A_D$ and $A_D < \binom{n}{2}$ for any $13 \le n \le 51$.
+Running \texttt{catalog} in \texttt{ZF\_SCAN} mode across $8$ shards (\texttt{build/scan13.log}) inspects all $828{,}694{,}757$ records: $32{,}958{,}042$ satisfy $p_C \le 31$, $12{,}472{,}280$ pass the endpoint screen, and $0$ satisfy both $B_C > A_C$ and $A_C < \binom{n}{2}$ for any $13 \le n \le 51$.
 
 \medskip
-\noindent\textbf{Narrow window at $k \in \{14, 15\}$.} To prove $M(n)$ for $46 \le n \le 51$ (and for the classification at $n=45$), we must exclude~\eqref{eq:narrow}: $25 \le p \le 28$ and $q \ge \max(25, p - 1)$. Clearly $\Delta(D) = 4$ (if $\Delta(D) \le 3$ then $q \le k < 25$). Using the same generator, \texttt{components/focus.cpp} applies two sound branch-and-bound prunings at odd row indices $5 \le i \le k - 3$: (a) $\sum_v \binom{d'_v}{3} < 25$ (with undiscovered vertices bounded by $4$), and (b) a certified lower bound on $p$ exceeding $28$ obtained by summing exact finished--finished pairs, finished--pending pairs (accounting for potential twins and the maximum remaining degree of a pending neighbor to avoid double counting), and pending--pending pairs with a known common neighbor and incompatible degree or finished adjacency. Across $8$ shards, \texttt{focus} reaches $4{,}669{,}955$ terminal graphs at $k = 14$ and $35{,}093{,}942$ at $k = 15$, finding \textbf{$0$ qualifying graphs} in either case. As a validation test at $k = 12$, the identical pruning finds $1{,}248$ hits across $50$ profiles with multiplicities matching the unpruned catalog exactly (\texttt{components/focus12.log}).
+\noindent\textbf{Narrow window at $k \in \{14, 15\}$.} To rule out~\eqref{eq:narrow} (and the single state at $n=45$ in Section~\ref{sec:classification}), we check $25 \le p_C \le 28$ and $q_C \ge \max(25, p_C - 1)$. Here $\Delta(C) = 4$, since $\Delta(C) \le 3$ implies $q_C \le k < 25$. Using the same generator, \texttt{components/focus.cpp} prunes at odd rows $5 \le i \le k - 3$ whenever either $\sum_v \binom{d'_v}{3} < 25$ (bounding undiscovered vertices by degree $4$) or a certified lower bound on $p_C$ exceeds $28$. The lower bound sums exact finished--finished pairs, finished--pending pairs (excluding potential twins and adding $\max(0, \delta - |(R_v \cup T_v) \cap L|)$ from the maximum remaining degree $\delta$ among unfinished neighbors of $v$), and pending--pending pairs with a known common neighbor and incompatible degree or finished adjacency. Across $8$ shards, \texttt{focus} visits $4{,}669{,}955$ terminal graphs at $k = 14$ and $35{,}093{,}942$ at $k = 15$, finding $0$ qualifying graphs in both cases. As a validation check at $k = 12$, the same pruning produces $1{,}248$ hits across $50$ profiles, matching the unpruned catalog with identical multiplicities (\texttt{components/focus12.log}).
 
 \subsection{Proof of Theorem~\ref{thm:main}}
 
 \begin{proof}[Proof of Theorem~\ref{thm:main}]
-Lower bounds on $M(n)$ and $f(4) \le 45$ are given by Corollary~\ref{cor:upper}, and $n \le 7$ is handled by Proposition~\ref{prop:valley}(iii). Fix $8 \le n \le 51$ and suppose for contradiction that some $n$-vertex graph $H$ with $\Delta(H) = 4$ achieves valley depth strictly exceeding $m_n$ (the claimed value of $M(n)$). Then $c_4 > c_3$, so $H$ has at least one positive-contribution component $D$ ($B_D > A_D$), and every such component satisfies~\eqref{eq:pos-comp}.
+Corollary~\ref{cor:upper} gives $f(4) \le 45$ and the lower bounds on $M(n)$, while Proposition~\ref{prop:valley}(iii) covers $n \le 7$. Fix $8 \le n \le 51$ and suppose for contradiction that some $n$-vertex graph $H$ with $\Delta(H) = 4$ achieves valley depth strictly greater than $\mu_n$ (the claimed value of $M(n)$). Then $c_4 > c_3$, so $H$ has at least one positive-contribution component $C$ ($B_C > A_C$), and every such component satisfies~\eqref{eq:pos-comp}.
 
-By Computational Result~5.1 and the focused $k \in \{14, 15\}$ scan, no such component has order $k \ge 14$. By the $k = 13$ scan, none has order $k = 13$. Hence every positive-contribution component has order $2 \le k \le 12$. If $n \le 44$, Table~\ref{tab:small} yields $A_D > \binom{n}{2}$, contradicting~\eqref{eq:pos-comp}. If $45 \le n \le 51$, Table~\ref{tab:small-max} shows $A_D \ge 974$ for every positive-contribution component; since $2 \cdot 974 = 1948 > 1275 = \binom{51}{2}$, there can be \emph{at most one} positive-contribution component $D$. All remaining components contribute $\le 0$ to $c_4 - c_3$, so $c_4 - c_3 \le B_D - A_D$. Together with~\eqref{eq:packing}, the valley depth is at most $U_D(n) \le m_n$ by Table~\ref{tab:small-max}, a contradiction.
+By Computation~5.1 and the focused $k \in \{14, 15\}$ scan, no such component has order $k \ge 14$. By the $k = 13$ scan, none has order $k = 13$. Hence every positive-contribution component has order $2 \le k \le 12$. If $n \le 44$, Table~\ref{tab:small} gives $A_C > \binom{n}{2}$, contradicting~\eqref{eq:pos-comp}. If $45 \le n \le 51$, Table~\ref{tab:small-max} shows $A_C \ge 974$ for every positive-contribution component; since $2 \cdot 974 = 1{,}948 > 1{,}275 = \binom{51}{2}$, at most one positive-contribution component $C$ can occur. The remaining components contribute at most $0$ to $c_4 - c_3$, so $c_4 - c_3 \le B_C - A_C$. Combined with~\eqref{eq:packing}, the valley depth is at most $U_C(n) \le \mu_n$ by Table~\ref{tab:small-max}, a contradiction.
 \end{proof}
 
-\section{Independent Minimality Proof and Cross-Verification}
+\section{Independent Minimality Route and Cross-Checks}
 \label{sec:cross}
 
-\subsection{Route 2 for $f(4) = 45$ (pair-graph route without $k = 13$ direct scan)}
+\subsection{Route~2 for \texorpdfstring{$f(4) = 45$}{f(4) = 45} (without \texorpdfstring{$k = 13$}{k = 13} scan)}
 
-To eliminate reliance on both the cycle-rank DP and the $828$-million-record $k = 13$ scan for proving $f(4) = 45$, we give a second route (\texttt{python reproduce.py --minimum}; details in \texttt{proof/bounds/README.md}) that relies only on Sections~\ref{sec:reductions}--\ref{sec:decomp} and the $k \le 12$ table:
+As an independent check of $f(4) \ge 45$ that uses neither the cycle-rank DP nor the $k = 13$ scan (\texttt{python reproduce.py --minimum}; details in \texttt{proof/bounds/README.md}), we combine Sections~\ref{sec:reductions}--\ref{sec:decomp} and the $k \le 12$ table with pair-graph realization:
 \begin{enumerate}
-  \item \emph{Degree-sequence screening (\texttt{proof/bounds/degree.cpp}).} For $13 \le k \le n \le 44$, $B_D > A_D$, and $A_D < \binom{n}{2}$, bound~\eqref{eq:coarse} forces $p \le 33$ (relaxed to $36$ in code). Using prefix edge/triangle upper bounds, $q_e \le \min(d_v - 1, d_w - 1, 6)$, and~\eqref{eq:coarse}--\eqref{eq:B-strong}, integer screening retains exactly $1{,}923$ candidate degree sequences of $P$ ($1{,}429$ at $k=13$, $468$ at $k=14$, $26$ at $k=15$, and $0$ for $k \ge 16$), recording the minimal feasible $q_0$ for each. An independent multiplicity-based enumerator agrees on every sequence and $q_0$.
-  \item \emph{Pair-graph realization (\texttt{proof/shadow.cpp}).} Realizing all simple graphs $P$ matching these $1{,}923$ sequences with at most $2$ components, triangle count $\ge q_0$, and per-vertex triangle capacity bounds yields $39{,}088$ records (\texttt{proof/fastP.txt}), independently verified by \texttt{audit/check\_P.cpp} ($38{,}611$ records under max-remaining-degree branching) to canonicalize to the exact same $7{,}215$ isomorphism classes at $k = 13$, $112$ classes at $k = 14$, and $0$ at $k = 15$.
-  \item \emph{Final elimination (\texttt{proof/inspect.py} and \texttt{proof/bounds/extra.py}).} Let $S \subseteq V(P)$ be the vertices participating in at least one triangle of $P$, and let $Y$ count the $4$-subsets of $S$ containing a triangle of $P$; then $B \le Y + (n - |S|) q$. In the two-component (bipartite) case, any vertex $v$ with $h_v \ge 10$ requires four distinct pairwise non-twin centers on the opposite side, which therefore form a $K_4$ in the opposite branch of $P$; since each center serves at most $4$ vertices, the number of vertices on one side with $h_v \ge 10$ is bounded by the number of $K_4$-vertices on the opposite side. Both \texttt{inspect.py} and an independent single-center deduction checker \texttt{extra.py} eliminate all $39{,}088$ records, proving the stronger component theorem:
+  \item \emph{Degree-sequence screening (\texttt{proof/bounds/degree.cpp}).} For $13 \le k \le n \le 44$, $B_C > A_C$, and $A_C < \binom{n}{2}$, bound~\eqref{eq:coarse} forces $p \le 33$ (relaxed to $36$ in code). Prefix edge/triangle bounds, $q_e \le \min(d_v - 1, d_w - 1, 6)$, and~\eqref{eq:coarse}--\eqref{eq:B-strong} leave $1{,}923$ candidate degree sequences of $P$ ($1{,}429$ at $k = 13$, $468$ at $k = 14$, $26$ at $k = 15$, and $0$ for $k \ge 16$), recording the minimal feasible $q_0$ for each. An independent multiplicity-based enumerator (\texttt{audit/degrees.cpp}) produces the identical list.
+  \item \emph{Pair-graph realization (\texttt{proof/shadow.cpp}).} Generating all simple graphs $P$ matching these $1{,}923$ sequences with at most $2$ components, at least $q_0$ triangles, and valid vertex triangle capacities gives $39{,}088$ records (\texttt{proof/fastP.txt}). An independent generator using maximum-residual-degree branching (\texttt{audit/realize.cpp}, $38{,}611$ records) canonicalizes (\texttt{audit/check\_P.cpp}) to the same $7{,}215$ isomorphism classes at $k = 13$, $112$ at $k = 14$, and $0$ at $k = 15$.
+  \item \emph{Final elimination (\texttt{proof/inspect.py} and \texttt{proof/bounds/extra.py}).} Let $S \subseteq V(P)$ be the set of vertices lying in at least one triangle of $P$, and let $Y$ count the $4$-subsets of $S$ containing a triangle of $P$; then $B_C \le Y + (n - |S|) q$. When $P$ has two components (so $C$ is bipartite), any vertex $v$ with $h_v \ge 10$ requires four distinct pairwise non-twin centers on the opposite side, forming a $K_4$ in the opposite branch of $P$; double counting edges between such vertices and opposite-side $K_4$-vertices bounds their number by the count of $K_4$-vertices on the opposite side. Both \texttt{inspect.py} and an independent single-center deduction check (\texttt{extra.py}) eliminate all $39{,}088$ records, giving the stronger component bound
   \[
-    \forall\, 8 \le n \le 44,\quad \forall D,\qquad A_D \ge \min\left\{\binom{n}{2},\, B_D\right\}.
+    \forall\, 8 \le n \le 44,\quad \forall\, C,\qquad A_C \ge \min\left\{\binom{n}{2},\, B_C\right\}.
   \]
 \end{enumerate}
 
-\subsection{Additional cross-checks for $46 \le n \le 51$ and small-component DP}
+\subsection{Cross-checks for \texorpdfstring{$46 \le n \le 51$}{46 <= n <= 51} and small-component DP}
 
-The narrow window~\eqref{eq:narrow} at $k \in \{14, 15\}$ is independently ruled out by splitting into bipartite and non-bipartite $D$:
+The narrow window~\eqref{eq:narrow} at $k \in \{14, 15\}$ is also checked by splitting according to bipartiteness:
 \begin{itemize}
-  \item \emph{Bipartite $D$ (\texttt{audit/bipartite.cpp}, \texttt{audit/bip\_check.cpp}).} Enumerating reduced $0$--$1$ biadjacency matrices with canonical column ordering finds that for $p = 25, 26, 27, 28$, the maximum achievable $q$ is $20, 23, 23, 26$ at $k = 14$ and $17, 20, 23, 23$ at $k = 15$, all strictly below $\max(25, p - 1)$.
-  \item \emph{Non-bipartite $D$ (\texttt{search/extension.cpp}).} Here $P$ is connected and the positive-contribution component is unique, so $B - A > m_n$ applies directly. Threshold-set edge bounds $3q \le \sum_{a=2}^{7} |E(P[d \ge a])|$ reduce to $1{,}977$ degree sequences, and connected pair-graph realization leaves $0$ qualifying graphs.
-  \item \emph{Multi-component dominance DP (\texttt{components/frontier.py}).} Independently verifies exact maxima over all graphs whose components have order $\le 12$ for $8 \le n \le 52$, recovering explicit extremal component encodings matching Theorem~\ref{thm:main}.
+  \item \emph{Bipartite $C$ (\texttt{audit/bipartite.cpp}, \texttt{audit/bip\_check.cpp}).} Enumerating reduced $0$--$1$ biadjacency matrices shows that for $p = 25, 26, 27, 28$, the maximum attainable $q$ is $20, 23, 23, 26$ at $k = 14$ and $17, 20, 23, 23$ at $k = 15$, all below $\max(25, p - 1)$.
+  \item \emph{Non-bipartite $C$ (\texttt{search/extension.cpp}).} Here $P$ is connected and the positive-contribution component is unique (as $A_C \ge 974$ for $k \le 12$ and $A_* \ge 1000$ for $k \ge 14$), so $B_C - A_C > \mu_n$ applies. Threshold-set edge bounds $3q \le \sum_{a=2}^{7} |E(P[d \ge a])|$ filter to $1{,}977$ degree sequences, and connected pair-graph realization leaves $0$ qualifying graphs.
+  \item \emph{Multi-component dominance DP (\texttt{components/frontier.py}).} Independently computes exact maxima over all graphs whose components have order at most $12$ for $8 \le n \le 52$, agreeing with Theorem~\ref{thm:main}.
 \end{itemize}
 
-\section{Classification of All $112$ Minimal Counterexamples at $n = 45$}
+\section{Classification of Minimal Counterexamples at \texorpdfstring{$n = 45$}{n = 45}}
 \label{sec:classification}
 
 \begin{proof}[Proof of Theorem~\ref{thm:classification}]
-To classify all counterexamples of order $n = 45$ (of any valley depth $\ge 1$), we set $m_{45} = 0$ in~\eqref{eq:pos-comp}. Re-running the cycle-rank DP for $k \ge 14$ at $n = 45$ with $m_{45} = 0$ (\texttt{search/minimal.cpp}) leaves a single surviving state $(k, p, q) = (14, 25, 25)$, which is already excluded by the $k = 14$ focused scan of Section~\ref{sec:enum}. Components of order $k = 13$ are already excluded by the $k = 13$ scan.
+To classify all counterexamples at $n = 45$ (of valley depth at least $1$), set $\mu_{45} = 0$ in~\eqref{eq:pos-comp}. Re-running the cycle-rank DP for $k \ge 14$ at $n = 45$ with $\mu_{45} = 0$ (\texttt{search/minimal.cpp}) leaves only $(k, p, q) = (14, 25, 25)$, which is ruled out by the $k = 14$ focused scan of Section~\ref{sec:enum}; components of order $k = 13$ are already excluded by the $k = 13$ scan.
 
-For $2 \le k \le 12$, testing $B_D > A_D$ and $\tau_D + A_D + \lfloor (46 - k)/3 \rfloor < \binom{45}{2} = 990$ over all $748{,}584$ profiles retains a unique profile: $(k, \Delta, \tau, a_3, a_4, p, q) = (11, 4, 0, 158, 139, 24, 25)$. Replaying the full $11$-vertex enumeration (\texttt{search/eleven.cpp}) extracts all $36$ generated records with this profile (\texttt{build/cores11.txt}); explicit backtracking isomorphism verification (\texttt{search/classify.py}) produces an isomorphism from every one of the $36$ records to the core $D$ of Section~\ref{sec:witness} (matching the count $1$ in the independent unlabeled class table \texttt{audit/classes11.txt}).
+For $2 \le k \le 12$, filtering the $748{,}584$ profiles by $B_C > A_C$ and $\tau_C + A_C + \lfloor (46 - k)/3 \rfloor < \binom{45}{2} = 990$ leaves a single profile: $(k, \Delta, \tau, a_3, a_4, p, q) = (11, 4, 0, 158, 139, 24, 25)$. Replaying the $11$-vertex enumeration (\texttt{search/eleven.cpp}) extracts all $36$ generated records with this profile (\texttt{build/cores11.txt}); backtracking isomorphism verification (\texttt{search/classify.py}) produces an explicit bijection from each of the $36$ records to the core $D$ of Section~\ref{sec:witness} (matching the count $1$ in \texttt{audit/classes11.txt}).
 
-Hence every $45$-vertex counterexample $H$ contains $D$ as a connected component, contributing $A_D = 974$, $B_D = 989$, $a_5(D) + 34 b_4(D) = 314$, and $\tau_D = 0$. The remaining $34$ vertices of $H \setminus D$ can contribute a total cost $\binom{r}{2} + \sum_{F \neq D} (\tau_F + A_F)$ of at most $990 - 974 - 1 = 15$. If any other component $F \neq D$ had $p_F > 0$, Lemma~\ref{lem:baseline-P} would give $A_F \ge (45 - 16) p_F = 29 > 15$, a contradiction. Thus every nontrivial component $F \neq D$ satisfies $p_F = 0$; by the proof of Lemma~\ref{lem:P-comp}, each such component is either a clique $K_s$ ($2 \le s \le 5$, since $\Delta(H) \le 4$) or a complete bipartite graph $K_{a,b}$ ($1 \le a \le b \le 4$, omitting $K_{1,1} = K_2$). All such components contribute $0$ to $c_3, c_4, c_5$, and contribute twin-pair loss $\ell(K_s) = \binom{s}{2}$ or $\ell(K_{a,b}) = \binom{a}{2} + \binom{b}{2}$ to $c_2$.
+Thus every $45$-vertex counterexample $H$ contains $D$ as a component, contributing $A_D = 974$, $B_D = 989$, $a_5(D) + 34 b_4(D) = 314$, and $\tau_D = 0$. The remaining $34$ vertices of $H \setminus D$ have total cost $\binom{r}{2} + \sum_{F \neq D} (\tau_F + A_F) \le 990 - 974 - 1 = 15$. Any component $F \neq D$ with $p_F > 0$ would satisfy $A_F \ge (45 - 16) p_F = 29 > 15$ by Lemma~\ref{lem:baseline-P}, a contradiction. Hence every nontrivial component $F \neq D$ satisfies $p_F = 0$. By the proof of Lemma~\ref{lem:P-comp}, each such component is either a clique $K_s$ ($2 \le s \le 5$, since $\Delta(H) \le 4$) or a complete bipartite graph $K_{a,b}$ ($1 \le a \le b \le 4$, omitting $K_{1,1} = K_2$). All $13$ such components have $a_3 = a_4 = a_5 = p = q = b_4 = 0$, contributing $0$ to $c_3, c_4, c_5$ and twin-pair loss $\ell(K_s) = \binom{s}{2}$ or $\ell(K_{a,b}) = \binom{a}{2} + \binom{b}{2}$ to $c_2$.
 
-Therefore $H = D \sqcup r K_1 \sqcup \bigsqcup_{i \in \mathcal{I}} m_i F_i$ is a counterexample iff $r + \sum m_i |V(F_i)| = 34$ and $L := \binom{r}{2} + \sum m_i \ell(F_i) \le 15$, in which case its coefficients are $(1, 45, 990 - L, 974, 989, 314)$ with valley depth $16 - L$ (note $L \ge \lfloor 35/3 \rfloor = 11$ by Proposition~\ref{prop:packing}). Since graph isomorphism preserves the multiset of connected components (and complementation preserves isomorphism), the number of non-isomorphic counterexamples of loss $L$ is precisely
+Consequently, $H = D \sqcup r K_1 \sqcup \bigsqcup_{i \in \mathcal{I}} m_i F_i$ is a counterexample iff $r + \sum m_i |V(F_i)| = 34$ and $L := \binom{r}{2} + \sum m_i \ell(F_i) \le 15$, in which case $11 \le L \le 15$ (by Proposition~\ref{prop:packing}), the coefficient vector is $(1, 45, 990 - L, 974, 989, 314)$, and the valley depth is $\min(16 - L, 15) = 16 - L$. Because graph isomorphism preserves the multiset of connected components (and $D$, $K_1$, and the $13$ graphs in $\mathcal{I}$ are pairwise non-isomorphic), the number of non-isomorphic counterexamples of loss $L$ equals
 \[
   [x^{34} y^L] \left( \sum_{r=0}^{34} x^r y^{\binom{r}{2}} \right) \prod_{i \in \mathcal{I}} \bigl(1 - x^{|V(F_i)|} y^{\ell(F_i)}\bigr)^{-1}.
 \]
-Both explicit multiset enumeration and generating-function expansion (\texttt{search/classify.py}, verified by backward zero forcing on all $112$ graphs in \texttt{build/minimal45.json}) give the counts $(1, 5, 13, 32, 61)$ for $L = 11, 12, 13, 14, 15$ (valley depths $5, 4, 3, 2, 1$), totaling $112$ isomorphism classes, with unique extremizer $D \sqcup 11 P_3 \sqcup K_1$ at $L = 11$.
+Both explicit multiset enumeration and generating-function expansion (\texttt{search/classify.py}, with backward zero forcing checks on all $112$ graphs recorded in \texttt{build/minimal45.json}) yield counts $(1, 5, 13, 32, 61)$ for $L = 11, 12, 13, 14, 15$ (valley depths $5, 4, 3, 2, 1$), totaling $112$ isomorphism classes, with unique extremizer $D \sqcup 11 P_3 \sqcup K_1$ at $L = 11$.
 \end{proof}
 
 \section{Reproducibility and Open Problems}
@@ -664,22 +663,23 @@ Both explicit multiset enumeration and generating-function expansion (\texttt{se
 
 \subsection{Reproducibility}
 
-All computational certificates and formal proofs are publicly available at \url{https://github.com/ksoliton/zf4-zero-forcing}:
+Source code, certificates, and the Lean~4 proof are available at \url{https://github.com/ksoliton/zf4-zero-forcing}:
 \begin{itemize}
-  \item \emph{Lean~4 verification of $f(4) \le 45$:} run \texttt{lake build} inside \texttt{lean/} (Lean~4.37.1, zero dependencies).
-  \item \emph{Full C++20/Python recomputation:} run \texttt{python reproduce.py --cross} (rebuilds both Routes~1 and~2, checks the $45$-vertex witness forward and backward, re-enumerates $k \le 12$, $k = 13$, $k \in \{14, 15\}$, bipartite/non-bipartite cross-checks, and all $112$ classes; $\approx 5$ minutes on an $8$-core machine).
+  \item \emph{Lean~4 check of $f(4) \le 45$:} run \texttt{lake build} inside \texttt{lean/} (Lean~4.37.1, no external dependencies).
+  \item \emph{Full C++20/Python recomputation:} run \texttt{python reproduce.py --cross} (rebuilds Routes~1 and~2, checks the $45$-vertex witness forward and backward, enumerates $k \le 15$, runs bipartite and connected-$P$ cross-checks, and verifies all $112$ classes; $\approx 5$ minutes on $8$ cores).
   \item \emph{Minimality only (Route~2):} run \texttt{python reproduce.py --minimum}.
+  \item \emph{Regression tests:} run \texttt{python -m unittest discover -s tests}.
 \end{itemize}
 
 \subsection{Open problems}
 
 \begin{enumerate}
-  \item \emph{Unconstrained minimum order:} While $17$-vertex non-unimodal zero forcing polynomials exist with $\Delta(\comp{G}) = 8$~\cite{Kishore2026}, the global minimum order over all finite simple graphs without a complement-degree bound remains open.
-  \item \emph{Higher complement maximum degrees:} Determine the minimum order $f(d)$ of a non-unimodal zero forcing polynomial with $\Delta(\comp{G}) = d$ for $d \ge 5$, and study the asymptotic decay of $f(d)$ toward the unconstrained minimum.
-  \item \emph{Full Lean~4 formalization of $f(4) \ge 45$:} Extending the pair-graph pruning of Section~\ref{sec:cross} down to $k = 11, 12$ to shrink the $6.8 \times 10^6$ unlabeled $12$-vertex graphs into a compact branch-and-bound certificate would open the path to a complete kernel-verified proof of $f(4) = 45$ in Lean~4.
+  \item \emph{Unconstrained minimum order:} Non-unimodal zero forcing polynomials of order $17$ are known with $\Delta(\comp{G}) = 7$~\cite{FlareZ123} and $\Delta(\comp{G}) = 8$~\cite{Kishore2026}, but the global minimum order without a complement-degree bound remains open.
+  \item \emph{Higher complement maximum degrees:} Determine the minimum order $f(d)$ of a graph with $\Delta(\comp{G}) = d$ and non-unimodal $Z_G(x)$ for $d \ge 5$, and determine the asymptotic behavior of $M(n)$ for $n \ge 52$.
+  \item \emph{Full formalization of $f(4) \ge 45$:} Extending the pair-graph elimination of Section~\ref{sec:cross} down to $k = 11, 12$ to avoid enumerating all $6.8 \times 10^6$ unlabeled $12$-vertex graphs could make a complete Lean~4 proof of $f(4) = 45$ feasible.
 \end{enumerate}
 
-\begin{thebibliography}{9}
+\begin{thebibliography}{10}
 
 \bibitem{Boyer2018}
 K.~Boyer, B.~Brimkov, S.~English, D.~Ferrero, A.~Keller, R.~Kirsch, M.~Phillips, and C.~Reinhart,
@@ -689,23 +689,38 @@ arXiv:1801.08910v1 (2018).
 \bibitem{Boyer2019}
 K.~Boyer, B.~Brimkov, S.~English, D.~Ferrero, A.~Keller, R.~Kirsch, M.~Phillips, and C.~Reinhart,
 \emph{The zero forcing polynomial of a graph},
-Discrete Applied Mathematics \textbf{256} (2019), 23--34.
+Discrete Applied Mathematics \textbf{258} (2019), 35--48.
 DOI: \texttt{10.1016/j.dam.2018.11.033}.
 
 \bibitem{NewtonBrimkov2026}
-C.~Newton and B.~Brimkov,
-\emph{Counterexamples to the unimodality of zero forcing polynomials},
+T.~Newton and B.~Brimkov,
+\emph{Zero forcing is not unimodal},
 arXiv:2611.11352v1 (2026).
 
 \bibitem{Graham2026}
-Graham,
-\emph{A $73$-vertex non-unimodal zero forcing polynomial},
+P.~Graham,
+\emph{A graph whose zero-forcing polynomial is not unimodal},
 preprint, \url{https://hexagonmath.org/pdf/2611.00868v1} (2026).
 
+\bibitem{SCOPE2026}
+SCOPE,
+\emph{An eighteen-vertex zero-forcing non-unimodality witness},
+public research note, GitHub repository \texttt{SCOPE-Science/SCOPE2026} (November 22, 2026).
+
+\bibitem{FlareZ123}
+FlareZ123,
+\emph{Zero-forcing non-unimodal minimum experiments},
+public research note, GitHub repository \texttt{FlareZ123/sniper}, commit \texttt{f2d61f6b90baf011c5a8b243ce0df8a73f6ecd31} (December 1, 2026).
+
 \bibitem{Kishore2026}
-Kishore,
-\emph{Zero forcing polynomials of graphs with subcubic complements and small non-unimodal examples},
+A.~Kishore,
+\emph{Zero-forcing polynomials of complements of subcubic graphs and of graphs built by unions and joins},
 arXiv:2612.21558v1 (2026); code repository \url{https://github.com/Invictine/zero-forcing-g25}.
+
+\bibitem{Destopirow2026}
+Destopirow et al.,
+\emph{Non-unimodal zero forcing polynomials with complement maximum degree four},
+public research note, GitHub repository \texttt{Destopirow/open-math-notes}, commit \texttt{8679ca23947045220d2eb2d853343385f20fcd60} (December 16, 2026).
 
 \bibitem{TruReturing2026}
 The Omega Institute (trureturing),
