@@ -1,0 +1,44 @@
+# Excluded legacy/scratch directories
+original/
+scratch/
+other/
+
+# Compiled binaries and caches
+*.exe
+*.obj
+*.o
+*.pdb
+*.pyc
+*.pyo
+__pycache__/
+lean/.lake/
+
+# Archives (large precomputed tables are published via GitHub Releases)
+*.zip
+*.tar.gz
+*.tar.zst
+
+# Regenerable tables inside build/ (keep minimal45.json, cores11.txt, and *.log)
+build/profiles*.txt
+build/fastP.txt
+build/large.txt
+build/sequences.txt
+build/degree.txt
+build/bipartite_candidates.txt
+build/remaining.txt
+build/*.cpp
+
+# Large precomputed tables (> 2.5 MB, attached to GitHub Releases; regenerable from source)
+components/profiles10.txt
+components/profiles11.txt
+components/profiles12.txt
+audit/classes10.txt
+audit/classes11.txt
+audit/classes12.txt
+audit/audit10.txt
+audit/independent_P.txt
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+*.swp

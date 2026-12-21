@@ -1,0 +1,12 @@
+Fano nonincidence graph (42, 56)
+n=2, profiles=1, equality or eligible representatives checked=0, sharp=0
+n=3, profiles=2, equality or eligible representatives checked=0, sharp=0
+n=4, profiles=6, equality or eligible representatives checked=0, sharp=0
+n=5, profiles=19, equality or eligible representatives checked=0, sharp=0
+n=6, profiles=72, equality or eligible representatives checked=0, sharp=0
+n=7, profiles=317, equality or eligible representatives checked=1, sharp=0
+n=8, profiles=1604, equality or eligible representatives checked=3, sharp=0
+n=9, profiles=8520, equality or eligible representatives checked=11, sharp=0
+n=10, profiles=42596, equality or eligible representatives checked=36, sharp=0
+n=11, profiles=167958, equality or eligible representatives checked=177, sharp=0
+n=12, profiles=527489, equality or eligible representatives checked=1103, sharp=0

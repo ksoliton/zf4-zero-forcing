@@ -1,0 +1,5 @@
+independent_P.txt records=38611 distinct=7327
+../proof/fastP.txt records=39088 distinct=7327
+k=13 distinct=7215
+k=14 distinct=112
+Canonical graph sets identical. No surviving P.

@@ -1,0 +1,14 @@
+14 1 13 records=0 connected=0 eligible_p=0 max_q_by_p= -1 -1 -1 -1
+14 2 12 records=0 connected=0 eligible_p=0 max_q_by_p= -1 -1 -1 -1
+14 3 11 records=0 connected=0 eligible_p=0 max_q_by_p= -1 -1 -1 -1
+14 4 10 records=530 connected=393 eligible_p=42 max_q_by_p= 14 9 -1 5
+14 5 9 records=46353 connected=41687 eligible_p=13166 max_q_by_p= 20 20 21 23
+14 6 8 records=980101 connected=933776 eligible_p=238179 max_q_by_p= 20 23 23 26
+14 7 7 records=2988970 connected=2879002 eligible_p=583381 max_q_by_p= 20 23 23 26
+15 1 14 records=0 connected=0 eligible_p=0 max_q_by_p= -1 -1 -1 -1
+15 2 13 records=0 connected=0 eligible_p=0 max_q_by_p= -1 -1 -1 -1
+15 3 12 records=0 connected=0 eligible_p=0 max_q_by_p= -1 -1 -1 -1
+15 4 11 records=213 connected=136 eligible_p=8 max_q_by_p= 6 -1 0 -1
+15 5 10 records=37710 connected=32605 eligible_p=10435 max_q_by_p= 17 18 20 21
+15 6 9 records=1835135 connected=1742754 eligible_p=318434 max_q_by_p= 17 20 23 23
+15 7 8 records=16123682 connected=15624268 eligible_p=1513310 max_q_by_p= 17 20 23 23

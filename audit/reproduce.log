@@ -1,0 +1,100 @@
+input SHA256 b0bef3d1d52f619f4cc6a70b9b5110fb7fb9c0561313d9ddf076968f308313d1
+portable.cpp
+enumerate.cpp
+degrees.cpp
+realize.cpp
+check_P.cpp
+n=13..44 k>=13 p_max=33
+tested=2494257 positive_cap=2177592 accepted=1923
+k=13 sequences=1429
+k=14 sequences=468
+k=15 sequences=26
+All degree sequences agree, including q_min.
+k>=14 sequences=494 calls=1090700 finished=6021 admitted=346
+k=14 small_side=2 records=317
+k=14 small_side=3 records=29
+k>=13 sequences=1923 calls=8200274 finished=98493 admitted=38611
+k=13 small_side=0 records=12293
+k=13 small_side=2 records=20282
+k=13 small_side=3 records=4541
+k=13 small_side=4 records=946
+k=13 small_side=5 records=154
+k=13 small_side=6 records=49
+k=14 small_side=2 records=317
+k=14 small_side=3 records=29
+independent_P.txt records=38611 distinct=7327
+../proof/fastP.txt records=39088 distinct=7327
+k=13 distinct=7215
+k=14 distinct=112
+Canonical graph sets identical. No surviving P.
+01 8 3
+02 8 3
+03 8 4
+04 4 1
+012 8 3
+013 16 7
+014 16 3
+024 8 1
+025 8 1
+0123 8 -
+0124 16 3
+0125 8 3
+0134 8 -
+0135 16 2
+0136 8 2
+0145 4 2
+0246 2 -
+Core orbit audit passed.
+405 C++ counter comparisons passed (45 formula, 360 literal).
+ n=1 augmentations=1 all=1 d4=0 connected=1 connected4=0 profiles=1 unique_positive_pairs=0 local_rises=0 seconds=0.0007738
+ n=2 augmentations=2 all=2 d4=0 connected=1 connected4=0 profiles=1 unique_positive_pairs=0 local_rises=0 seconds=0.0005088
+ n=3 augmentations=5 all=4 d4=0 connected=2 connected4=0 profiles=2 unique_positive_pairs=0 local_rises=0 seconds=0.0005026
+ n=4 augmentations=16 all=11 d4=0 connected=6 connected4=0 profiles=6 unique_positive_pairs=0 local_rises=0 seconds=0.0005915
+ n=5 augmentations=70 all=34 original=11 rows_checked=528 raw_positive=0 d4=11 connected=21 connected4=11 profiles=19 unique_positive_pairs=0 local_rises=0 seconds=0.0011323
+ n=6 augmentations=241 all=122 original=98 rows_checked=4606 raw_positive=0 d4=60 connected=78 connected4=49 profiles=72 unique_positive_pairs=0 local_rises=0 seconds=0.0026318
+ n=7 augmentations=1122 all=510 original=903 rows_checked=41538 raw_positive=0 d4=360 connected=353 connected4=289 profiles=317 unique_positive_pairs=0 local_rises=0 seconds=0.0106719
+ n=8 augmentations=5397 all=2590  witness n=52 c=1 52 1304 1288 1460 0  H_core=0-1 0-2 0-3 0-4 1-2 1-3 1-5 2-4 2-6 3-5 3-7 4-6 4-7 5-6 5-7 6-7 
+ original=8495 rows_checked=382275 raw_positive=3 d4=2166 connected=1929 connected4=1735 profiles=1604 unique_positive_pairs=1 local_rises=35 max_pairs_minus_A=-67 seconds=0.0705468
+ n=9 augmentations=32640 all=15471  witness n=52 c=1 52 1304 1288 1460 0  H_core=0-1 0-2 0-3 0-4 1-2 1-3 1-5 2-4 2-6 3-5 3-7 4-6 4-7 5-6 5-7 6-7 
+ original=86626 rows_checked=3811544 raw_positive=3 d4=14306 connected=12207 connected4=11676 profiles=8520 unique_positive_pairs=1 local_rises=126 max_pairs_minus_A=-45 seconds=0.970354
+ n=10 augmentations=222407 all=108376  witness n=52 c=1 52 1304 1288 1460 0  H_core=0-1 0-2 0-3 0-4 1-2 1-3 1-5 2-4 2-6 3-5 3-7 4-6 4-7 5-6 5-7 6-7 8-9 
+ original=961505 rows_checked=41344715 raw_positive=6 d4=104829 connected=89402 connected4=87669 profiles=42596 unique_positive_pairs=2 local_rises=660 max_pairs_minus_A=-59 seconds=16.0926
+ n=11 augmentations=1766343 all=868311 d4=857365 connected=739335 connected4=733811 profiles=167958 unique_positive_pairs=11 local_rises=5309 max_pairs_minus_A=-4 seconds=5.35194
+ n=12 augmentations=15786749 all=7808882 d4=7772555 connected=6800637 connected4=6781207 profiles=527489 unique_positive_pairs=19 local_rises=36091 max_pairs_minus_A=-115 seconds=48.4485
+k=5 generated=11 with_witness=0 min_order=none_through_52
+k=6 generated=98 with_witness=0 min_order=none_through_52
+k=7 generated=903 with_witness=0 min_order=none_through_52
+  witness n=52 c=1 52 1304 1288 1460 0  H_core=0-1 0-2 0-3 0-4 1-2 1-3 1-5 2-4 2-6 3-5 3-7 4-6 4-7 5-6 5-7 6-7 
+k=8 generated=8495 with_witness=3 min_order=52
+  witness n=52 c=1 52 1304 1288 1460 0  H_core=0-1 0-2 0-3 0-4 1-2 1-3 1-5 2-4 2-6 3-5 3-7 4-6 4-7 5-6 5-7 6-7 
+k=9 generated=86626 with_witness=3 min_order=52
+  witness n=52 c=1 52 1304 1288 1460 0  H_core=0-1 0-2 0-3 0-4 1-2 1-3 1-5 2-4 2-6 3-5 3-7 4-6 4-7 5-6 5-7 6-7 8-9 
+k=10 generated=961505 with_witness=6 min_order=52
+Baseline and audit transcripts matched.
+n=1 histograms=1 unlabelled=1 labelled=1
+n=2 histograms=2 unlabelled=2 labelled=2 connected=1 profile_matches=1
+n=3 histograms=4 unlabelled=4 labelled=8 connected=2 profile_matches=2
+n=4 histograms=11 unlabelled=11 labelled=64 connected=6 profile_matches=6
+n=5 histograms=31 unlabelled=34 labelled=1024 connected=21 profile_matches=19
+n=6 histograms=71 unlabelled=122 labelled=27449 connected=78 profile_matches=72
+n=7 histograms=130 unlabelled=510 labelled=1052793 connected=353 profile_matches=317
+n=8 histograms=215 unlabelled=2590 labelled=53470067 connected=1929 profile_matches=1604
+n=9 histograms=325 unlabelled=15471 labelled=3451287371 connected=12207 profile_matches=8520
+n=10 histograms=471 unlabelled=108376 labelled=275322712826 connected=89402 profile_matches=42596
+n=11 histograms=653 unlabelled=868311 labelled=26566919914276 connected=739335 profile_matches=167958
+n=12 histograms=884 unlabelled=7808882 labelled=3047264283807562 connected=6800637 profile_matches=527489
+H 45 [(0, 1), (0, 2), (0, 3), (0, 4), (1, 5), (1, 6), (1, 7), (2, 5), (2, 8), (2, 9), (3, 6), (3, 7), (3, 8), (4, 5), (4, 6), (4, 9), (5, 10), (6, 10), (7, 10), (8, 10), (11, 12), (11, 13), (14, 15), (14, 16), (17, 18), (17, 19), (20, 21), (20, 22), (23, 24), (23, 25), (26, 27), (26, 28), (29, 30), (29, 31), (32, 33), (32, 34), (35, 36), (35, 37), (38, 39), (38, 40), (41, 42), (41, 43)]
+0 1 1
+1 45 45
+2 990 979
+3 14190 974
+4 148995 989
+5 1221759 314
+counts [1, 45, 979, 974, 989, 314]
+H n=51 [(0, 1), (0, 2), (0, 6), (0, 7), (1, 2), (1, 3), (1, 7), (2, 3), (2, 4), (3, 4), (3, 5), (4, 5), (4, 6), (5, 6), (5, 7), (6, 7), (8, 9), (8, 10), (11, 12), (11, 13), (14, 15), (14, 16), (17, 18), (17, 19), (20, 21), (20, 22), (23, 24), (23, 25), (26, 27), (26, 28), (29, 30), (29, 31), (32, 33), (32, 34), (35, 36), (35, 37), (38, 39), (38, 40), (41, 42), (41, 43), (44, 45), (44, 46), (47, 48), (47, 49)]
+0 1 1
+1 51 51
+2 1275 1261
+3 20825 1260
+4 249900 1428
+counts [1, 51, 1261, 1260, 1428, 0]

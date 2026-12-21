@@ -1,0 +1,14 @@
+k=14 x=1 eliminated_by_edge_or_triple_bound
+k=14 x=2 eliminated_by_edge_or_triple_bound
+k=14 x=3 eliminated_by_edge_or_triple_bound
+k=14 x=4 eliminated_by_edge_or_triple_bound
+k=14 x=5 y=9 emin=17 calls=154751 leaves=48374 connected=47194 eligible_p=20196 max_q_by_p= 20 20 21 23 eligible_q=0 surviving=0 seconds=0.0181402
+k=14 x=6 y=8 emin=17 calls=2618330 leaves=1790860 connected=1712913 eligible_p=495522 max_q_by_p= 20 23 23 26 eligible_q=0 surviving=0 seconds=0.500934
+k=14 x=7 y=7 emin=18 calls=7538381 leaves=6692485 connected=6143789 eligible_p=1143282 max_q_by_p= 20 23 23 26 eligible_q=0 surviving=0 seconds=1.73788
+k=15 x=1 eliminated_by_edge_or_triple_bound
+k=15 x=2 eliminated_by_edge_or_triple_bound
+k=15 x=3 eliminated_by_edge_or_triple_bound
+k=15 x=4 eliminated_by_edge_or_triple_bound
+k=15 x=5 y=10 emin=18 calls=185102 leaves=30351 connected=29311 eligible_p=11773 max_q_by_p= 17 18 20 21 eligible_q=0 surviving=0 seconds=0.0236026
+k=15 x=6 y=9 emin=18 calls=5686025 leaves=3061186 connected=2948571 eligible_p=590638 max_q_by_p= 17 20 23 23 eligible_q=0 surviving=0 seconds=1.22342
+k=15 x=7 y=8 emin=18 calls=42922527 leaves=34730503 connected=32400205 eligible_p=3239285 max_q_by_p= 17 20 23 23 eligible_q=0 surviving=0 seconds=10.8425

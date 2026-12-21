@@ -1,0 +1,6 @@
+name = "zf4"
+version = "0.1.0"
+defaultTargets = ["ZF4"]
+
+[[lean_lib]]
+name = "ZF4"

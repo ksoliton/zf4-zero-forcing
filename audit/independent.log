@@ -1,0 +1,5 @@
+n=13..44 k>=13 p_max=33
+tested=2494257 positive_cap=2177592 accepted=1923
+k=13 sequences=1429
+k=14 sequences=468
+k=15 sequences=26

@@ -1,0 +1,12 @@
+n=1 histograms=1 unlabelled=1 labelled=1
+n=2 histograms=2 unlabelled=2 labelled=2 connected=1 profile_matches=1
+n=3 histograms=4 unlabelled=4 labelled=8 connected=2 profile_matches=2
+n=4 histograms=11 unlabelled=11 labelled=64 connected=6 profile_matches=6
+n=5 histograms=31 unlabelled=34 labelled=1024 connected=21 profile_matches=19
+n=6 histograms=71 unlabelled=122 labelled=27449 connected=78 profile_matches=72
+n=7 histograms=130 unlabelled=510 labelled=1052793 connected=353 profile_matches=317
+n=8 histograms=215 unlabelled=2590 labelled=53470067 connected=1929 profile_matches=1604
+n=9 histograms=325 unlabelled=15471 labelled=3451287371 connected=12207 profile_matches=8520
+n=10 histograms=471 unlabelled=108376 labelled=275322712826 connected=89402 profile_matches=42596
+n=11 histograms=653 unlabelled=868311 labelled=26566919914276 connected=739335 profile_matches=167958
+n=12 histograms=884 unlabelled=7808882 labelled=3047264283807562 connected=6800637 profile_matches=527489

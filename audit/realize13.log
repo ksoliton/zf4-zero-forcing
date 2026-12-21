@@ -1,0 +1,9 @@
+k>=13 sequences=1923 calls=8200274 finished=98493 admitted=38611
+k=13 small_side=0 records=12293
+k=13 small_side=2 records=20282
+k=13 small_side=3 records=4541
+k=13 small_side=4 records=946
+k=13 small_side=5 records=154
+k=13 small_side=6 records=49
+k=14 small_side=2 records=317
+k=14 small_side=3 records=29

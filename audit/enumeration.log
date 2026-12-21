@@ -1,0 +1,15 @@
+ n=1 augmentations=1 all=1 d4=0 connected=1 connected4=0 profiles=1 unique_positive_pairs=0 local_rises=0 seconds=0.0007738
+ n=2 augmentations=2 all=2 d4=0 connected=1 connected4=0 profiles=1 unique_positive_pairs=0 local_rises=0 seconds=0.0005088
+ n=3 augmentations=5 all=4 d4=0 connected=2 connected4=0 profiles=2 unique_positive_pairs=0 local_rises=0 seconds=0.0005026
+ n=4 augmentations=16 all=11 d4=0 connected=6 connected4=0 profiles=6 unique_positive_pairs=0 local_rises=0 seconds=0.0005915
+ n=5 augmentations=70 all=34 original=11 rows_checked=528 raw_positive=0 d4=11 connected=21 connected4=11 profiles=19 unique_positive_pairs=0 local_rises=0 seconds=0.0011323
+ n=6 augmentations=241 all=122 original=98 rows_checked=4606 raw_positive=0 d4=60 connected=78 connected4=49 profiles=72 unique_positive_pairs=0 local_rises=0 seconds=0.0026318
+ n=7 augmentations=1122 all=510 original=903 rows_checked=41538 raw_positive=0 d4=360 connected=353 connected4=289 profiles=317 unique_positive_pairs=0 local_rises=0 seconds=0.0106719
+ n=8 augmentations=5397 all=2590  witness n=52 c=1 52 1304 1288 1460 0  H_core=0-1 0-2 0-3 0-4 1-2 1-3 1-5 2-4 2-6 3-5 3-7 4-6 4-7 5-6 5-7 6-7 
+ original=8495 rows_checked=382275 raw_positive=3 d4=2166 connected=1929 connected4=1735 profiles=1604 unique_positive_pairs=1 local_rises=35 max_pairs_minus_A=-67 seconds=0.0705468
+ n=9 augmentations=32640 all=15471  witness n=52 c=1 52 1304 1288 1460 0  H_core=0-1 0-2 0-3 0-4 1-2 1-3 1-5 2-4 2-6 3-5 3-7 4-6 4-7 5-6 5-7 6-7 
+ original=86626 rows_checked=3811544 raw_positive=3 d4=14306 connected=12207 connected4=11676 profiles=8520 unique_positive_pairs=1 local_rises=126 max_pairs_minus_A=-45 seconds=0.970354
+ n=10 augmentations=222407 all=108376  witness n=52 c=1 52 1304 1288 1460 0  H_core=0-1 0-2 0-3 0-4 1-2 1-3 1-5 2-4 2-6 3-5 3-7 4-6 4-7 5-6 5-7 6-7 8-9 
+ original=961505 rows_checked=41344715 raw_positive=6 d4=104829 connected=89402 connected4=87669 profiles=42596 unique_positive_pairs=2 local_rises=660 max_pairs_minus_A=-59 seconds=16.0926
+ n=11 augmentations=1766343 all=868311 d4=857365 connected=739335 connected4=733811 profiles=167958 unique_positive_pairs=11 local_rises=5309 max_pairs_minus_A=-4 seconds=5.35194
+ n=12 augmentations=15786749 all=7808882 d4=7772555 connected=6800637 connected4=6781207 profiles=527489 unique_positive_pairs=19 local_rises=36091 max_pairs_minus_A=-115 seconds=48.4485

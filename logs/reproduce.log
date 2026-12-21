@@ -1,0 +1,48 @@
+catalog.cpp
+catalog.cpp
+focus.cpp
+branches.cpp
+degree.cpp
+shadow.cpp
+bipartite.cpp
+extension.cpp
+Running python.exe D:\ZF4\search\witness.py
+50 [1, 50, 1212, 1094, 1114, 354] 20
+51 [1, 51, 1262, 1118, 1139, 362] 21
+Running python.exe D:\ZF4\audit\check45.py
+5 1221759 314
+counts [1, 45, 979, 974, 989, 314]
+Running catalog.exe 2 12
+k=11 records=5164310 profiles=167958 time_s=12.008
+k=12 records=62824516 profiles=527489 time_s=96.4151
+Running python.exe D:\ZF4\proof\small.py D:\ZF4\build
+51 1118 21
+Passed.
+Running degree.exe
+44 24 23 32 8 15 131 c665553111111
+44 25 24 32 8 15 138 c666554111111
+Running shadow.exe large.txt fastP.txt
+sequences=1923 nodes=29617923 complete=95677 potential_P=39088
+Running python.exe D:\ZF4\proof\inspect.py D:\ZF4\build\fastP.txt
+[((13, 0, 'P'), 12371), ((13, 0, 'link'), 679), ((13, 0, 'side'), 12371), ((13, 2, 'P'), 20794), ((13, 3, 'P'), 4427), ((13, 4, 'P'), 946), ((13, 5, 'P'), 154), ((13, 5, 'side'), 3), ((13, 6, 'P'), 50), ((13, 6, 'side'), 49), ((14, 2, 'P'), 317), ((14, 3, 'P'), 29)]
+{'P': 39088, 'side': 12423, 'link': 679, 'left': 0}
+Running python.exe D:\ZF4\proof\bounds\extra.py D:\ZF4\build\fastP.txt
+vertex capacity 11698
+No candidate remains.
+Running branches.exe --through-51
+n=51 surviving=22 max_k=15
+checked_states=173914 unexpected_states=0
+Starting scan13 in 8 shards.
+scan13 totals (828694757, 32958042, 12472280), no qualifying graph.
+Starting focus14 in 8 shards.
+focus14 totals (4669955, 0), no qualifying graph.
+Starting focus15 in 8 shards.
+focus15 totals (35093942, 0), no qualifying graph.
+Running bip.exe
+k=15 x=6 y=9 emin=18 calls=5686025 leaves=3061186 connected=2948571 eligible_p=590638 max_q_by_p= 17 20 23 23 eligible_q=0 surviving=0 seconds=0.502329
+k=15 x=7 y=8 emin=18 calls=42922527 leaves=34730503 connected=32400205 eligible_p=3239285 max_q_by_p= 17 20 23 23 eligible_q=0 surviving=0 seconds=4.83819
+Running extension.exe remaining.txt
+k=15 p=27 cumulative sequences=1945 nodes=87028332 graphs=821562 eligible=0 left=0
+k=15 p=28 cumulative sequences=1977 nodes=87394570 graphs=836591 eligible=0 left=0
+Verified f(4)=45 and the maxima at orders 8..51.
+elapsed_seconds=232.64

@@ -1,0 +1,6 @@
+5 11 maximum multiplicities for j=2,3,4 2 1 0 two-center triple None
+6 60 maximum multiplicities for j=2,3,4 3 2 1 two-center triple ('011101101011111', [0, 1, 5])
+7 360 maximum multiplicities for j=2,3,4 3 2 1 two-center triple ('000000011101101011111', [1, 2, 6])
+8 2166 maximum multiplicities for j=2,3,4 3 2 1 two-center triple ('0000000000000011101101011111', [2, 3, 7])
+9 14306 maximum multiplicities for j=2,3,4 3 2 1 two-center triple ('000000000000000000000011101101011111', [3, 4, 8])
+10 104829 maximum multiplicities for j=2,3,4 3 2 1 two-center triple ('000000000000000000000000000000011101101011111', [4, 5, 9])
