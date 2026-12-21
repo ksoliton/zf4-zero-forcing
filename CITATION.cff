@@ -2,11 +2,14 @@ cff-version: 1.2.0
 message: "If you use this software, dataset, or formalization, please cite it as below."
 type: software
 title: "The Minimum Order of a Graph with a Non-Unimodal Zero Forcing Polynomial and Complement of Maximum Degree Four"
+version: "1.1.0"
+date-released: "2026-12-22"
 authors:
-  - name: "Yuuki"
+  - family-names: "Yuuki"
+    alias: "ksoliton"
+abstract: "Determines the minimum order f(4) = 45 of a finite simple graph with complement of maximum degree four whose zero forcing polynomial is non-unimodal, classifies all 112 non-isomorphic minimal counterexamples of order 45, determines the maximum valley depth M(n) for orders 8 through 51 (and M(n) = 0 for 5 <= n <= 7), and provides a standalone Lean 4.37.1 formal proof of the upper bound f(4) <= 45 together with reproducible C++20/Python lower-bound and classification proofs."
 repository-code: "https://github.com/ksoliton/zf4-zero-forcing"
 url: "https://github.com/ksoliton/zf4-zero-forcing"
-date-released: "2026-12-22"
 license: MIT
 keywords:
   - graph theory
