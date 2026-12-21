@@ -13,7 +13,7 @@
 
 ## Main Results
 
-Let $G$ be a finite simple graph of order $n$ with complement $H = \overline{G}$, and let $Z_G(x) = \sum_{j=0}^{n} c_j(G) x^{n-j}$ be its standard zero forcing polynomial (where $c_j$ counts successful $j$-element initial white sets). Since Kishore (2026) proved that $Z_G(x)$ is always unimodal for $\Delta(H) \le 3$, complement maximum degree $\Delta(H) = 4$ is the exact threshold where non-unimodality emerges.
+Let $G$ be a finite simple graph of order $n$ with complement $H = \overline{G}$, and let $Z_G(x) = \sum_{j=0}^{n} c_j(G) x^{n-j}$ be its standard zero forcing polynomial (where $c_j$ counts successful $j$-element initial white sets). Kishore (2026) proved that $Z_G(x)$ is unimodal whenever $\Delta(H) \le 3$. [Earlier constructions](audit/literature.md) give counterexamples with $\Delta(H) = 4$, so the threshold is exactly 4.
 
 Define $f(4)$ to be the minimum order of a graph $G$ with $\Delta(\overline{G}) = 4$ and non-unimodal $Z_G(x)$, and define the valley-depth maximum $M(n) = \max_{\Delta(H) = 4} \min\{c_2 - c_3,\, c_4 - c_3\}$. We establish:
 
@@ -36,22 +36,26 @@ $$
 
 ---
 
-## Verification Status & Transparency
+## Verification Methods
 
-| Claim | Verification Level | Entry Point |
+| Claim | Method | Entry Point |
 |---|---|---|
 | **$f(4) \le 45$ and exact $Z_{G_{45}}(x)$** | **Lean 4.37.1 kernel-verified** (zero external libs, zero `sorry`, no `native_decide`, standard axioms `[propext, Classical.choice, Quot.sound]` only) + hand proof + direct Python enumeration | [`lean/ZF4/Witness45.lean`](lean/ZF4/Witness45.lean) |
 | **Structural reductions** ($c_5 \le c_4$, valley criterion, packing cost, pair-graph & cycle-rank bounds) | Complete hand proofs | [`paper/paper_en.md`](paper/paper_en.md) |
 | **$f(4) \ge 45$ (hence $f(4) = 45$)** | **Two independent reproducible C++20/Python routes** (Route 1: cycle-rank DP + $k \le 13$ scan; Route 2: pair-graph realization without $k=13$ scan) | `python reproduce.py --minimum` / `python reproduce.py --cross` |
 | **$M(n)$ for $8 \le n \le 51$ and all 112 classes at $n=45$** | Reproducible C++20/Python enumeration + bipartite/non-bipartite cross-checks + multi-component DP | `python reproduce.py --cross` |
 
-> **Disclosure:** This project was developed by **Yuuki (`ksoliton`)** with AI-assisted mathematical derivation, coding, and cross-auditing. While the upper bound $f(4) \le 45$ is formally checked by the Lean 4 kernel, the lower bound $f(4) \ge 45$ relies on reproducible C++20/Python enumerations that have not yet been formalized in a proof assistant or subjected to formal journal peer review. No priority claim is made beyond the literature check documented in [audit/literature.md](audit/literature.md).
+> **Research transparency**
+>
+> Yuuki (`ksoliton`) carried out this research with help from AI tools to derive formulas, write code, and cross-check results.
+>
+> The Lean 4 kernel has checked the formal proof of the upper bound $f(4) \le 45$. The proof of the lower bound $f(4) \ge 45$ and the classification of all 112 minimal counterexamples up to isomorphism rely on reproducible computations in C++20 and Python. Neither has been fully formalized. This work has not yet undergone peer review. The [literature review](audit/literature.md) documents prior work, the sources of the methods used here, and the literature search.
 
 ---
 
 ## Quick Verification
 
-### 1. Lean 4 Kernel Proof of $f(4) \le 45$ (~8 seconds, zero dependencies)
+### 1. Lean 4 Kernel Proof of $f(4) \le 45$ (~8 seconds, no Mathlib required)
 
 Requires [Lean 4.37.1](https://lean-lang.org/) (no Mathlib required):
 
