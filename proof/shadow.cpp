@@ -23,7 +23,7 @@ int components(){
     int c=0;
     while(rest){
         c++;
-        M todo=rest&-rest;
+        M todo=rest&(M(0)-rest);
         rest^=todo;
         while(todo){
             M z=adj[first(todo)]&rest;

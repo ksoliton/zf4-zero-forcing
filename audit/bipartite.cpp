@@ -16,6 +16,7 @@ using namespace std;
 using U=unsigned;
 constexpr int M=16;
 constexpr U bit(int i){return 1u<<i;}
+constexpr U low(U w){return w&(U(0)-w);}
 int pc(U w){return popcount(w);}
 int idx(U w){return countr_zero(w);}
 int pairs(int x){return x*(x-1)/2;}
@@ -50,7 +51,7 @@ void inspect(){
     ++epoch;
     for(int u=0;u<k;u++){
         for(U i=h[u];i;i&=i-1)for(U j=i&(i-1);j;j&=j-1){
-            U e=(i&-i)|(j&-j);
+            U e=low(i)|low(j);
             if(pair_seen[e]!=epoch && h[idx(i)]!=h[idx(j)]){
                 pair_seen[e]=epoch;
                 if(++p>28)return;
@@ -64,7 +65,7 @@ void inspect(){
     for(int u=0;u<k;u++){
         for(U i=h[u];i;i&=i-1)for(U j=i&(i-1);j;j&=j-1)
             for(U r=j&(j-1);r;r&=r-1){
-                U t=(i&-i)|(j&-j)|(r&-r);
+                U t=low(i)|low(j)|low(r);
                 if(triple_seen[t]==epoch)continue;
                 U f=h[idx(i)],g=h[idx(j)],l=h[idx(r)];
                 if(f!=g && f!=l && g!=l && ((f&g&~l)|(f&l&~g)|(g&l&~f))){
@@ -80,12 +81,12 @@ void inspect(){
         for(U w=h[u];w;w=(w-1)&h[u]){
             if(pair_seen[w]==epoch){
                 for(U t=ext;t;t&=t-1){
-                    U z=w|(t&-t);
+                    U z=w|low(t);
                     if(a[z]!=epoch){++aa;a[z]=epoch;}
                 }
             }else if(triple_seen[w]==epoch){
                 for(U t=ext;t;t&=t-1){
-                    U z=w|(t&-t);
+                    U z=w|low(t);
                     if(b[z]!=epoch){++bb;b[z]=epoch;}
                 }
             }

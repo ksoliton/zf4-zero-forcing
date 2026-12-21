@@ -64,7 +64,7 @@ def build(spec):
 
 def small():
     run("catalog.log",binary("catalog"),2,12)
-    for line in (ROOT/"components/expected.sha256").read_text().splitlines():
+    for line in (ROOT/"components/expected.sha256").read_text(encoding="ascii").splitlines():
         key,name=line.split()
         if name.startswith("profiles"):
             require(digest(BUILD/name)==key,name)
@@ -113,8 +113,8 @@ def main():
     args.add_argument("--minimum",action="store_true",help="only the minimum, via the alternate proof")
     args.add_argument("--cross",action="store_true",help="also run the second proof and both extra checks at 46..51")
     a=args.parse_args()
-    if a.jobs<1 or not __debug__ or (a.minimum and a.cross):
-        raise ValueError("Use a positive job count, enabled assertions, and one valid mode.")
+    if a.jobs<1 or (a.minimum and a.cross):
+        raise ValueError("Use a positive job count and at most one mode flag (--minimum or --cross).")
     BUILD.mkdir(exist_ok=True)
     start=perf_counter()
     spec=[("catalog","components/catalog.cpp",[])]

@@ -74,8 +74,7 @@ if __name__ == '__main__':
     source = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]/'fastP.txt'
     with source.open('r', encoding='ascii') as stream:
         counts = Counter(relax(line) for line in stream)
-    if len(sys.argv) == 1:
-        require(sum(counts.values()) == 39088, "unexpected number of candidate graphs")
+    require(sum(counts.values()) == 39088, "unexpected number of candidate graphs")
     print(source.name, sum(counts.values()), "records checked")
     for key in sorted(counts):
         print(key, counts[key])

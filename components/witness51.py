@@ -14,16 +14,21 @@ def construct():
     return n, edges
 
 
+def require(condition, details):
+    if not condition:
+        raise ValueError(details)
+
+
 def check(n, edges):
     # Build G and repeatedly delete *all* currently forced whites as a batch.
-    assert edges == sorted(set(edges))
+    require(edges == sorted(set(edges)), "edges must be sorted and unique")
     graph = [((1 << n) - 1) ^ (1 << i) for i in range(n)]
     for i, j in edges:
-        assert 0 <= i < j < n
+        require(0 <= i < j < n, f"invalid edge {(i, j)}")
         graph[i] ^= 1 << j
         graph[j] ^= 1 << i
     delta = max(n-1-g.bit_count() for g in graph)
-    assert delta == 4
+    require(delta == 4, f"expected Delta(H)=4, got {delta}")
     nodes = [1 << i for i in range(n)]
     sources = list(zip(nodes, graph))
     counts = [1]
@@ -51,8 +56,8 @@ if __name__ == '__main__':
     start = perf_counter()
     n, edges = construct()
     c = check(n, edges)
-    assert c[:6] == [1,51,1261,1260,1428,0] and len(c) == n+1
-    assert c[2] > c[3] < c[4]
+    require(c[:6] == [1,51,1261,1260,1428,0] and len(c) == n+1, c)
+    require(c[2] > c[3] < c[4], c)
     path = Path(__file__).with_name('witness51.json')
     path.write_text(json.dumps(dict(n=n, delta_H=4, H_edges=edges, c_by_whites=c)) + '\n',
                     encoding='utf-8')

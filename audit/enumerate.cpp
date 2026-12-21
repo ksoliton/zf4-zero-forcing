@@ -198,13 +198,13 @@ Data inspect_graph(const G &h){
     }
     r.connected=(seen==full);
     unsigned char state[1<<CAP];
-    fill(state,state+full+1,0);
+    fill(state,state+full+1,static_cast<unsigned char>(0));
     int candidates[5][CAP*16]{}, size[5]{};
     r.a[0]=1;
     for(int i=0;i<n;i++){
         r.iso+=!h[i];
         r.delta=max(r.delta,wt(h[i]));
-        state[1<<i]=1; r.a[1]++;
+        state[size_t(1)<<i]=1; r.a[1]++;
         for(int w=h[i];w;w=(w-1)&h[i]){
             int d=wt(w);
             candidates[d][size[d]++]=(w<<4)|i;

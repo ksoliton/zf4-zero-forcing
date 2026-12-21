@@ -12,6 +12,11 @@ root=Path(__file__).resolve().parent
 executable=root/('focus.exe' if os.name=='nt' else 'focus')
 
 
+def require(condition, details):
+    if not condition:
+        raise ValueError(details)
+
+
 def run(k, jobs):
     start=perf_counter()
     def call(job):
@@ -25,26 +30,27 @@ def run(k, jobs):
     roots=0
     with ThreadPoolExecutor(max_workers=jobs) as pool:
         for job,rows in enumerate(pool.map(call,range(jobs))):
+            require(rows, f"empty output for shard {job}")
             summary=rows[-1].split()
             print(rows[-1],flush=True)
-            assert summary[0]=='summary'
+            require(len(summary)>=5 and summary[0]=='summary', rows[-1])
             jid,s,v,c=map(int,summary[1:5])
-            assert jid==job and c==len(rows)-1
+            require(jid==job and c==len(rows)-1, summary)
             levels=[tuple(map(int,z.split('/'))) for z in summary[5:]]
-            assert len(levels)==k-4 and all(0<=kept<=tried for tried,kept in levels)
-            assert levels[0]==((s+jobs-1-job)//jobs,)*2
+            require(len(levels)==k-4 and all(0<=kept<=tried for tried,kept in levels), levels)
+            require(levels[0]==((s+jobs-1-job)//jobs,)*2, levels[0])
             roots+=levels[0][0]
             considered+=v
             splits.add(s)
             for line in rows[:-1]:
                 parts=line.split()
-                assert parts[0]=='candidate' and len(parts)==9
+                require(parts[0]=='candidate' and len(parts)==9, line)
                 order,d,t,a,b,p,q=key=tuple(map(int,parts[1:8]))
-                assert order==k and d==4 and 25<=p<=28 and q>=max(25,p-1)
-                assert len(parts[8])==comb(k,2)
+                require(order==k and d==4 and 25<=p<=28 and q>=max(25,p-1), line)
+                require(len(parts[8])==comb(k,2), line)
                 counts[key]+=1
                 reps.setdefault(key,parts[8])
-    assert len(splits)==1 and roots==next(iter(splits)) and considered>0
+    require(len(splits)==1 and roots==next(iter(splits)) and considered>0, "shard accounting mismatch")
     print('kept_graphs',considered,'narrow_records',sum(counts.values()),'types',len(counts))
     with (root/f'focus{k}.txt').open('w',encoding='ascii') as f:
         for key in sorted(counts):
@@ -75,6 +81,4 @@ def run(k, jobs):
 
 
 if __name__=='__main__':
-    if not __debug__:
-        raise RuntimeError("Assertions disabled")
     run(int(sys.argv[1]),int(sys.argv[2]) if len(sys.argv)>2 else 8)

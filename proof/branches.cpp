@@ -36,7 +36,7 @@ void check(int s){
     ++lists;
     if(s<2 || d[0]>=s)return;
     int w=0,total=0,prefix=0;
-    const int leaves=count(d,d+s,1);
+    const int leaves=int(count(d,d+s,1));
     for(int i=0;i<s;i++){
         const int a=d[i];
         prefix+=a;

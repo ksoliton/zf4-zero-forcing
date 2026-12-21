@@ -1,10 +1,15 @@
 """Rebuild four published examples. See literature.md for the original sources."""
 from itertools import combinations
 
+def require(condition, details):
+    if not condition:
+        raise ValueError(details)
+
+
 def rows(n,es):
     h=[0]*n
     for i,j in es:
-        assert 0<=i<n and 0<=j<n and i!=j and not (h[i]>>j&1)
+        require(0<=i<n and 0<=j<n and i!=j and not (h[i]>>j&1), f"invalid edge {(i, j)}")
         h[i]|=1<<j
         h[j]|=1<<i
     return tuple(h)
@@ -56,9 +61,9 @@ def forward(h):
 def check(name,h,expected=None,full=True):
     c=reverse(h)[0]
     if full:
-        assert forward(h)==c
+        require(forward(h)==c, f"{name}: forward/reverse mismatch")
     if expected is not None:
-        assert c[:len(expected)]==expected
+        require(c[:len(expected)]==expected, f"{name}: expected {expected}, got {c[:len(expected)]}")
     print(name,'n',len(h),'Delta(H)',deg(h),'c',c[:1+max(j for j,v in enumerate(c) if v)],'forward + reverse' if full else 'reverse')
     return c
 
@@ -76,7 +81,7 @@ def flare():
     b=block(8,'01 02 04 05 06 12 13 14 16 23 24 26 27 34 35 37 45 46 47 56 57 67')
     h=a+tuple(x<<9 for x in b)
     print('FlareZ123 component degrees',[[x.bit_count() for x in v] for v in [a,b]])
-    assert deg(h)==7
+    require(deg(h)==7, "FlareZ123 Delta(H) != 7")
     check('FlareZ123',h,[1,17,133,590,573,598,269,38,0])
 
 def scope():
@@ -84,15 +89,14 @@ def scope():
     masks=[3721,3628,3646,511,3708,3550,3768,3817,3624,2007,3063,3575]
     idx=[i for i,s in enumerate(sizes) for _ in range(s)]
     pair=list(combinations(range(18),2))
-    assert all((masks[idx[i]]>>idx[j]&1)==(masks[idx[j]]>>idx[i]&1) for i,j in pair)
+    require(all((masks[idx[i]]>>idx[j]&1)==(masks[idx[j]]>>idx[i]&1) for i,j in pair), "asymmetric SCOPE masks")
     g=rows(18,[(i,j) for i,j in pair if masks[idx[i]]>>idx[j]&1])
     h=complement(g)
-    assert sum(x.bit_count() for x in g)==210
+    require(sum(x.bit_count() for x in g)==210, "unexpected SCOPE degree sum")
     print('SCOPE complement degrees',[v.bit_count() for v in h])
     check('SCOPE',h,[1,18,146,680,678,690,345,58,0])
 
 if __name__=='__main__':
-    assert __debug__
     flare()
     scope()
     for punctured,n,values in [(True,75,[2745,2713,2939]),(False,81,[3189,3178,4144])]:
@@ -102,8 +106,8 @@ if __name__=='__main__':
         a,b=reverse(f)
         print('a2,a3,a4,p,q =',a[2:5]+b[2:4])
         h=f+tuple(1<<(i^1) for i in range(14,74))+(0,)*(n-74)
-        assert deg(h)==4
+        require(deg(h)==4, f"{name}: Delta(H) != 4")
         c=check(name,h,[1,n]+values,False)
-        assert c[2]==n*(n-1)//2-30-(n-74)*(n-75)//2
-        assert all(c[j]==a[j]+(n-14)*b[j-1] for j in (3,4,5))
+        require(c[2]==n*(n-1)//2-30-(n-74)*(n-75)//2, f"{name}: c2 mismatch")
+        require(all(c[j]==a[j]+(n-14)*b[j-1] for j in (3,4,5)), f"{name}: component formula mismatch")
     print('All evaluated examples agree with their published coefficients.')

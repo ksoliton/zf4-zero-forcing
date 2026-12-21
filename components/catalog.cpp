@@ -20,7 +20,7 @@ using Mask = unsigned;
 inline int size_of(Mask x) { return int(popcount(x)); }
 inline int first(Mask x) { return int(countr_zero(x)); }
 inline Mask bit(int i) { return Mask(1) << i; }
-inline Mask low(Mask x) { return x & -x; }
+inline Mask low(Mask x) { return x & (Mask(0) - x); }
 int k, D, degree_[K];
 Mask full, h[K];
 uint64_t generated;
@@ -194,7 +194,7 @@ void row(int i, int seen) {
 #ifdef ZF_FOCUS
     if (!focus_row(i,seen)) return;
 #elif defined(ZF_SCAN)
-    if (i==4 && int(splits++ % jobs)!=job) return;
+    if (i==4 && int(splits++ % uint64_t(jobs))!=job) return;
     if (i==k) {
         ++visited;
         if (count_pairs()<=p_limit) { ++small; record(); }

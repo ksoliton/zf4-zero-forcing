@@ -14,8 +14,13 @@ def example(n):
 
 CORE11 = '1111000000000111000001001100011100110010000010001001010'
 
+def require(condition, details):
+    if not condition:
+        raise ValueError(details)
+
+
 def eleven(n):
-    assert len(CORE11)==comb(11,2)
+    require(len(CORE11)==comb(11,2), "invalid CORE11 length")
     core = [e for e,b in zip(combinations(range(11),2), CORE11) if b=='1']
     return core + [(i,j) for i in range(11,n,3) for j in range(i+1,min(n,i+3))]
 
@@ -25,7 +30,7 @@ def verify(n,edges):
     for x,y in edges:
         graph[x].remove(y)
         graph[y].remove(x)
-    assert max(n-1-len(h) for h in graph) == 4
+    require(max(n-1-len(h) for h in graph) == 4, "complement max degree != 4")
     # Generate backwards, allowing any preceding force. Ordinary Python sets.
     layer = {frozenset()}
     counts = []
@@ -47,7 +52,7 @@ if __name__ == '__main__':
         edges = example(n)
         counts = verify(n,edges)
         print(n,counts, min(counts[2],counts[4])-counts[3])
-        assert counts == [1,n,comb(n,2)-(n-7)//3,56+28*(n-8),52+32*(n-8),0]
+        require(counts == [1,n,comb(n,2)-(n-7)//3,56+28*(n-8),52+32*(n-8),0], (n, counts))
         if n==51:
             Path(__file__).with_name('witness51.json').write_text(
                 json.dumps(dict(n=n,H_edges=edges,c0_to_5=counts),indent=2)+'\n')
@@ -55,7 +60,7 @@ if __name__ == '__main__':
         e = eleven(n)
         counts = verify(n,e)
         m = n-11
-        assert counts == [1,n,comb(n,2)-(m+1)//3,158+24*m,139+25*m,42+8*m]
+        require(counts == [1,n,comb(n,2)-(m+1)//3,158+24*m,139+25*m,42+8*m], (n, counts))
         if n>=41:
             print(n,counts, min(counts[2],counts[4])-counts[3])
         if n==45:
