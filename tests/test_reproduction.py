@@ -54,7 +54,12 @@ class TestReproducibility(unittest.TestCase):
             self.assertIsNone(match, f"Forbidden token {match.group(0) if match else ''} in {path.name}")
 
     def test_reproduce_rejects_invalid_arguments(self):
-        for bad_args in (["--jobs", "0"], ["--minimum", "--cross"]):
+        for bad_args in (
+            ["--jobs", "0"],
+            ["--minimum", "--cross"],
+            ["--minimum", "--degree-audit"],
+            ["--cross", "--degree-audit"],
+        ):
             proc = subprocess.run(
                 [PY, str(ROOT / "reproduce.py"), *bad_args],
                 cwd=ROOT,
@@ -121,9 +126,9 @@ class TestReproducibility(unittest.TestCase):
             ROOT / "proof" / "bounds" / "README.md",
             ROOT / "search" / "CLASSES.md",
         ]
-        repro_doc = ROOT / "REPRODUCIBILITY.md"
-        if repro_doc.is_file():
-            md_files.append(repro_doc)
+        for extra_doc in (ROOT / "REPRODUCIBILITY.md", ROOT / "VERIFICATION.md"):
+            if extra_doc.is_file():
+                md_files.append(extra_doc)
 
         link_re = re.compile(r"\]\(([^)\s]+)\)")
         for md in md_files:
@@ -144,6 +149,7 @@ class TestReproducibility(unittest.TestCase):
             ROOT / "README_zh.md",
             ROOT / "REPORT.md",
             ROOT / "REPRODUCIBILITY.md",
+            ROOT / "VERIFICATION.md",
             ROOT / "paper" / "paper_en.md",
             ROOT / "paper" / "paper_zh.md",
             ROOT / "audit" / "README.md",
