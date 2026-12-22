@@ -107,16 +107,30 @@ def pair_graphs():
     run("inspect.log",PY,ROOT/"proof/inspect.py",BUILD/"fastP.txt")
     run("extra.log",PY,ROOT/"proof/bounds/extra.py",BUILD/"fastP.txt")
 
+def degree_audit_checks():
+    run("degree_audit.log",binary("degree_audit"),"--through","45","--json","degree_audit_45.json")
+    run("k13_connected.log",binary("k13_connected"),"--through","45")
+    run("classification45.log",PY,ROOT/"audit/classification45.py","--json",BUILD/"minimal45.json","--cores",BUILD/"cores11.txt")
+
 def main():
     args=argparse.ArgumentParser()
     args.add_argument("--jobs",type=int,default=min(8,os.cpu_count() or 1))
     args.add_argument("--minimum",action="store_true",help="only the minimum, via the alternate proof")
-    args.add_argument("--cross",action="store_true",help="also run the second proof and both extra checks at 46..51")
+    args.add_argument("--cross",action="store_true",help="also run the second proof, degree-audit certificate, and extra checks at 46..51")
+    args.add_argument("--degree-audit",action="store_true",help="run the independent degree-sequence certificate, connected k=13 verifier, and n=45 classification check")
     a=args.parse_args()
-    if a.jobs<1 or (a.minimum and a.cross):
-        raise ValueError("Use a positive job count and at most one mode flag (--minimum or --cross).")
+    modes=sum(bool(x) for x in (a.minimum,a.cross,a.degree_audit))
+    if a.jobs<1 or modes>1:
+        raise ValueError("Use a positive job count and at most one mode flag (--minimum, --cross, or --degree-audit).")
     BUILD.mkdir(exist_ok=True)
     start=perf_counter()
+    if a.degree_audit:
+        build([("degree_audit","audit/degree_audit.cpp",[]),
+               ("k13_connected","audit/k13_connected.cpp",[])])
+        degree_audit_checks()
+        print("Verified degree-sequence certificate (n<=45, mu=0), connected k=13 pair graphs, and 112 minimal classes.")
+        print(f"elapsed_seconds={perf_counter()-start:.2f}")
+        return
     spec=[("catalog","components/catalog.cpp",[])]
     if not a.minimum:
         spec += [("scan","components/catalog.cpp",["ZF_SCAN"]),("focus","components/focus.cpp",[]),
@@ -125,7 +139,8 @@ def main():
     if a.minimum or a.cross:
         spec += [("degree","proof/bounds/degree.cpp",[]),("shadow","proof/shadow.cpp",[])]
     if a.cross:
-        spec += [("bip","audit/bipartite.cpp",[]),("extension","search/extension.cpp",[])]
+        spec += [("bip","audit/bipartite.cpp",[]),("extension","search/extension.cpp",[]),
+                 ("degree_audit","audit/degree_audit.cpp",[]),("k13_connected","audit/k13_connected.cpp",[])]
     build(spec)
     run("witness.log",PY,ROOT/"search/witness.py")
     run("forward.log",PY,ROOT/"audit/check45.py")
@@ -140,6 +155,7 @@ def main():
         for k in (13,14,15):
             direct(k,a.jobs)
     if a.cross:
+        degree_audit_checks()
         run("bip.log",binary("bip"))
         require((BUILD/"bipartite_candidates.txt").stat().st_size==0,"bipartite survivors")
         run("extension.log",binary("extension"),"remaining.txt")

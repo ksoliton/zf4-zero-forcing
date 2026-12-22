@@ -1,0 +1,5 @@
+through_n=45 threshold_mu=0 p_max=34 branch_states=7296 surviving_dedup=31
+k>=14_candidates=1 remaining_after_bipartite_lemma=0
+  k>=14 n=45 k=14 p=25 q=25 sides=(7,7) split=(19,25|6,0) lower_A=975 bip_lemma=excluded (need>=15, have=6)
+k=13_bipartite_candidates=17 remaining_after_bipartite_lemma=0
+k=13_connected_candidates=13 (require separate pair-graph realization or scan13)

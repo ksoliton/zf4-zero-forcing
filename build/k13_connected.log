@@ -1,0 +1,4 @@
+p=24 sequences=45 graphs=351 eligible=0 survivors=0
+p=25 sequences=599 graphs=56702 eligible=128 survivors=0
+p=26 sequences=1 graphs=6 eligible=1 survivors=0
+k=13 through_n=45 threshold_mu=0 sequences_tested=234467 sequences_realized=645 nodes=6614630 graphs=57059 eligible=129 survivors=0
