@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this software, dataset, or formalization, please cite it as below."
 type: software
 title: "The Minimum Order of a Graph with a Non-Unimodal Zero Forcing Polynomial and Complement of Maximum Degree Four"
-version: "1.1.0"
+version: "1.2.0"
 date-released: "2026-12-22"
 authors:
   - family-names: "Yuuki"
