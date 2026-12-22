@@ -1,0 +1,66 @@
+# Computational Evidence Chain and Verification Scope
+
+This document indexes every computational step supporting the results in [paper/paper_en.tex](paper/paper_en.tex) and [paper/paper_zh.tex](paper/paper_zh.tex), recording inputs, mathematical hypotheses, pruning justifications, certificates, failure criteria, and shared dependencies.
+
+## 1. Evidence chain index
+
+| Claim | Paper section | Mathematical dependencies | Primary entry point | Output certificate | Independent / supplementary check |
+|---|---|---|---|---|---|
+| Upper bound $f(4) \le 45$, exact $Z_{G_{45}}(x)$ | Sec. 3 (Thm. 1.4, 3.1) | Explicit construction $D \sqcup 11 P_3 \sqcup K_1$ | `cd lean && lake build` | Lean kernel theorem (`Witness45.lean`) | Forward forcing ([audit/check45.py](audit/check45.py)), backward forcing ([search/witness.py](search/witness.py)) |
+| Small components ($2 \le k \le 12$) | Sec. 6 (Table 6.1) | Prop. 4.1–4.2 (component decomposition) | `components/catalog.cpp` + `proof/small.py` | `build/profiles2..12.txt` (SHA-256 in [components/expected.sha256](components/expected.sha256)) | Canonical-labeling generator [audit/enumerate.cpp](audit/enumerate.cpp) ($7{,}643{,}971$ unlabeled graphs, $748{,}584$ profiles) |
+| Large components ($k \ge 14$, extremal thresholds) | Sec. 5 (Table 5.2) | Prop. 4.2, Prop. 4.5, Lemma 5.1 | `proof/branches.cpp --through-51` | [build/branches.log](build/branches.log) ($173{,}914$ states) | Frequency-based sieve [audit/degree_audit.cpp](audit/degree_audit.cpp) ($n \le 45, \mu = 0$) |
+| Order $k = 13$ exclusion ($13 \le n \le 51$) | Sec. 6 | Prop. 4.5 (3), concavity of $A_C - \binom{n}{2}$ | `components/catalog.cpp -DZF_SCAN` (`scan 13 51`) | [build/scan13.log](build/scan13.log) ($828{,}694{,}757$ records) | Route 2 pair-graph realization ($n \le 44$); `degree_audit` + Lemma 5.2 + [audit/k13_connected.cpp](audit/k13_connected.cpp) ($n \le 45, \mu = 0$) |
+| Order $k = 14$ exclusion ($n = 45, \mu = 0$) | Sec. 5.3 (Cor. 5.3) | Edge-support bound, Lemma 5.2 | `audit/degree_audit.cpp --through 45` + Lemma 5.2 | [build/degree_audit_45.json](build/degree_audit_45.json) | Sharded scan `components/focus.cpp` ($4{,}669{,}955$ terminal states, [build/focus14.log](build/focus14.log)) |
+| Narrow window $k \in \{14, 15\}$ ($46 \le n \le 51$) | Sec. 6, Sec. 7 | Eq. (7) from cycle-rank DP | `components/focus.cpp` (`focus 14`, `focus 15`) | [build/focus14.log](build/focus14.log), [build/focus15.log](build/focus15.log) | Bipartite scan [audit/bipartite.cpp](audit/bipartite.cpp) and connected-$P$ search [search/extension.cpp](search/extension.cpp) |
+| Uniqueness of core $D$ ($n = 45$) | Sec. 8 (Step 1) | $k \le 12$ profile filter, $k \ge 13$ exclusion | `search/eleven.cpp` + `search/classify.py` | [build/cores11.txt](build/cores11.txt) ($36$ records) | Canonical-labeling count $1$ in `audit/classes11.txt` + explicit bijections in [audit/classification45.py](audit/classification45.py) |
+| All $112$ minimal counterexamples ($n = 45$) | Sec. 8 (Steps 2–4) | Lemma 4.3, bijection, $\delta(F)$ hand count | Hand proof + [search/classify.py](search/classify.py) | [build/minimal45.json](build/minimal45.json), [search/CLASSES.md](search/CLASSES.md) | Independent state expansion, component isomorphism, and direct forcing ([audit/classification45.py](audit/classification45.py)) |
+
+## 2. Detailed specifications per computational step
+
+### 2.1 Formal upper bound (`lean/ZF4/`)
+- **Input:** Explicit definition of $D$ on `Fin 11`, exterior $11 P_3 \sqcup K_1$, and literal $42$-edge list matching [search/witness45.json](search/witness45.json).
+- **Mathematical assumptions:** Standard zero forcing definition and Lean 4 standard axioms (`propext`, `Classical.choice`, `Quot.sound`).
+- **Coverage & pruning:** None (exhaustive algebraic/decidable verification in Lean's kernel; no `sorry`, `axiom`, or `native_decide`).
+- **Output & failure detection:** `lake build` exits `0` and `#print axioms` reports only the three standard axioms; CI and `tests/test_reproduction.py` fail on any trust-bypass token or unexpected axiom.
+- **Shared dependencies:** None with the C++/Python codebase.
+
+### 2.2 Small-component enumeration ($2 \le k \le 12$, `components/catalog.cpp` and `audit/enumerate.cpp`)
+- **Input:** Target order range $2 \le k \le 12$ and maximum degree cap $\Delta(C) \le 4$.
+- **Mathematical assumptions:** Proposition 4.1–4.2 (additive component decomposition for $8 \le n \le 51$).
+- **Coverage:** Every isomorphism class of connected simple graphs on $2 \le k \le 12$ vertices with $\Delta(C) \le 4$.
+- **Pruning rules & justifications in `catalog.cpp`:**
+  1. *Root selection:* Pick a vertex of degree $\Delta$ maximizing its octal neighbor-degree multiplicity vector `signature(v)` lexicographically; every finite graph attains this maximum.
+  2. *Discovery order:* Newly discovered neighbors of row $i$ have no edges to rows $< i$ and are ordered by non-increasing final degree (`d <= k - 1 - i`).
+  3. *Equivalence-prefix symmetry breaking (`choose_old`):* Consecutive discovered vertices $> i$ with identical target degree and identical adjacency mask `h[u]` to rows $< i$ belong to the same discovery block and have identical history; permuting them preserves all earlier rows, all `signature` checks, and all earlier prefix choices, so choosing $t$ neighbors from such a block requires only taking the prefix of length $t$.
+  4. *Degree, parity, and connectivity checks (`row`):* Rejects `i == seen` (disconnected), `need < 0` or `need > k - 1 - i` (impossible remaining degree), `seen == k` with odd residual degree sum, and `seen < k` with zero residual degree sum.
+- **Output & independent check:** $748{,}584$ distinct profiles in `build/profiles2..12.txt` (SHA-256 verified against [components/expected.sha256](components/expected.sha256)). Independently checked by minimum-degree augmentation and canonical labeling in [audit/enumerate.cpp](audit/enumerate.cpp) ($7{,}643{,}971$ unlabeled connected graphs; profile sets compared line-by-line without requiring identical record multiplicities via `audit/classification45.py --main-dir build --alt-dir audit`).
+- **Failure detection:** Digest mismatch, profile-set mismatch, or `proof/small.py` encountering $A_C < \binom{n}{2}$ ($n \le 44$) or $U_C(n) > \mu_n$ ($45 \le n \le 51$) raises an exception and exits non-zero.
+- **Shared dependencies:** Both generators implement the same mathematical definition of $(a_j, b_j)$ from Section 4, using independent algorithms (pair-and-triple bitset marking vs layer-by-layer backward expansion).
+
+### 2.3 Cycle-rank branch DP (`proof/branches.cpp` and `search/minimal.cpp`)
+- **Input:** Order range $14 \le n \le 51$, threshold schedule $\mu_n$ (Table 5.1: $\mu_n = 0$ for $n \le 44$, $\mu_{45} = 5$ in `branches.cpp`, $\mu = 0$ at $n = 45$ in `minimal.cpp`, $\mu_n = n - 30$ for $46 \le n \le 51$).
+- **Mathematical assumptions:** Proposition 4.2, Lemma 4.4 ($P$ has $1$ or $2$ branches, no isolated vertices, $k \le p + 2$), Proposition 4.5, and Lemma 5.1 (cycle-rank triangle bound $T(\nu)$).
+- **Coverage & pruning:** Enumerates all non-increasing branch degree sequences ($1 \le d_i \le \min(12, s - 1)$, $p \le 36$) passing Erdős–Gallai prefix checks; bounds $u \le \min(T(m - s + 1), \lfloor \sum U_i / 3 \rfloor)$; maximizes $W_s$ and $J_s = 2W_s - L(3u, m - \ell)$ separately (safe relaxation).
+- **Output & failure detection:** `branches --through-51` checks $6{,}032{,}641$ partitions and $173{,}914$ combined states, exiting non-zero if any unexpected state survives outside Eq. (7). `minimal` checks $n = 45, \mu = 0$ and exits non-zero unless $(14, 25, 25)$ is the sole survivor.
+- **Shared dependencies:** `search/minimal.cpp` reuses `proof/branches.cpp` directly; [audit/degree_audit.cpp](audit/degree_audit.cpp) provides a separate implementation with no shared headers.
+
+### 2.4 Independent frequency-based degree certificate (`audit/degree_audit.cpp`)
+- **Input:** `--through 45` (threshold $\mu = 0$, $13 \le k \le n \le 45$).
+- **Mathematical assumptions:** Proposition 4.2, Lemma 4.4, Proposition 4.5, Lemma 5.1, edge-support contraction bound (Sec. 5.2), and Lemma 5.2 (Opposite-Side Clique Lemma for $|X| \le 7$ and $|X| = 8$).
+- **Coverage & pruning:** Enumerates all branch degree multisets by degree frequencies ($1..12$, $m \le 34$, $s \le m + 1$, $d_{\max} < s$) using a weak degree-sum relaxation, leaf-neighbor capacity bound, layer-cake edge-support bound, and $T(\nu)$. Deduplicates swapped two-branch pairs canonically.
+- **Output & failure detection:** Deterministic JSON certificate [build/degree_audit_45.json](build/degree_audit_45.json): $7{,}296$ branch states, $31$ deduplicated survivors ($1$ at $k = 14$ and $17$ bipartite at $k = 13$, all $18$ excluded by Lemma 5.2; $13$ single-branch connected $P$ at $k = 13$, reported explicitly as requiring separate handling). Exits non-zero if any unexpected $k \ge 14$ or unexcluded bipartite state occurs.
+- **Shared dependencies:** Includes no repository headers; shares the mathematical inequalities of Sections 4–5.
+
+### 2.5 Order-$13$ exclusion (`components/catalog.cpp -DZF_SCAN`, Route 2, and `audit/k13_connected.cpp`)
+- **Primary scan (`scan 13 51`):** Runs `catalog.cpp` in `ZF_SCAN` mode over $8$ shards (`splits++ % jobs` at row $4$). Uses concavity of $A_C(n) - \binom{n}{2}$ and Eq. (3) to filter $p_C \le 31$, then checks endpoints $n = 13$ and $n = 51$, then checks all $13 \le n \le 51$. Totals: $828{,}694{,}757$ records, $32{,}958{,}042$ with $p_C \le 31$, $12{,}472{,}280$ passing endpoint checks, $0$ qualifying graphs. Shard invariance across `jobs = 1, 2, 3, 4, 5, 7, 8` was verified directly at $k = 11$ and $k = 12$.
+- **Independent Route 2 ($n \le 44$):** [proof/bounds/degree.cpp](proof/bounds/degree.cpp) (cross-checked by [audit/degrees.cpp](audit/degrees.cpp)) leaves $1{,}923$ sequences; [proof/shadow.cpp](proof/shadow.cpp) (cross-checked by [audit/realize.cpp](audit/realize.cpp) + [audit/check_P.cpp](audit/check_P.cpp)) produces $39{,}088$ records ($7{,}215$ classes at $k = 13$, $112$ at $k = 14$); both [proof/inspect.py](proof/inspect.py) and [proof/bounds/extra.py](proof/bounds/extra.py) eliminate all $39{,}088$ records.
+- **Independent connected-$P$ verifier ($n \le 45, \mu = 0$):** [audit/k13_connected.cpp](audit/k13_connected.cpp) complements `audit/degree_audit.cpp` + Lemma 5.2 by realizing all $645$ feasible connected $13$-vertex pair-graph degree sequences ($234{,}467$ tested, $57{,}059$ realized graphs, $129$ passing exact vertex-capacity checks, $0$ surviving the triangle-support bound $B_C \le Y + (n - |S|)q$).
+- **Note on full unlabeled order-$13$ generation:** Extending [audit/enumerate.cpp](audit/enumerate.cpp) to $k = 13$ would require encoding $78$-bit adjacency matrices (two `uint64_t` words) and storing roughly $65\text{--}70 \times 10^6$ unlabeled $\Delta \le 4$ graphs (exceeding $4\text{ GB}$ RAM for the hash table), and external `nauty`/`geng` binaries are not bundled in this offline environment. Consequently, order-$13$ independence relies on the pair-graph realization routes above (Route 2 for $n \le 44$, and `degree_audit` + Lemma 5.2 + `k13_connected` for $n \le 45, \mu = 0$) rather than a second full unlabeled $13$-vertex $H$-component generator.
+
+### 2.6 Narrow window $k \in \{14, 15\}$ (`components/focus.cpp`, `audit/bipartite.cpp`, `search/extension.cpp`)
+- **Input:** Narrow parameter window Eq. (7): $k \in \{14, 15\}$, $25 \le p \le 28$, $q \ge \max(25, p - 1)$.
+- **Pruning & validation:** `focus.cpp` prunes at odd rows $5 \le i \le k - 3$ when $\sum \binom{d'_v}{3} < 25$ or a certified lower bound on $p_C$ exceeds $28$ (validated at $k = 12$ against the unpruned catalog: exact $1{,}248$ hits across $50$ profiles). Visits $4{,}669{,}955$ ($k=14$) and $35{,}093{,}942$ ($k=15$) terminal graphs with $0$ hits. Cross-checked independently by [audit/bipartite.cpp](audit/bipartite.cpp) (bipartite $C$) and [search/extension.cpp](search/extension.cpp) (non-bipartite connected $P$).
+
+### 2.7 Classification of all $112$ minimal counterexamples (`search/eleven.cpp`, `search/classify.py`, `audit/classification45.py`)
+- **Primary proof:** Core uniqueness from $k \le 12$ profile filtering + [search/eleven.cpp](search/eleven.cpp) ($36$ records in [build/cores11.txt](build/cores11.txt), all explicitly isomorphic to $D$, matching count $1$ in `audit/classes11.txt`), Lemma 4.3 ($13$ packing types), bijection proof, and $1$-variable excess-loss hand count $\delta(F) = 3\ell(F) - |V(F)|$ giving $(1, 5, 13, 32, 61)$ across depths $5, 4, 3, 2, 1$.
+- **Independent verification:** [audit/classification45.py](audit/classification45.py) imports neither `search/classify.py` nor `search/witness.py`; it validates `build/minimal45.json` schema, edge bounds, exact component-by-component backtracking graph isomorphism, all $36$ core permutations, direct $45$-vertex backward zero forcing, and exact set equality (`duplicates=0, missing=0, extra=0`), and optionally cross-checks all $748{,}584$ profiles against `audit/classes2..12.txt`. Failure paths are tested in [tests/test_independent_classification.py](tests/test_independent_classification.py) under both normal Python and `python -O`.

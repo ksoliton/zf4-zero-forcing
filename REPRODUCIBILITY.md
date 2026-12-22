@@ -21,14 +21,17 @@ All computations run offline once the toolchain is installed.
 |---|---|
 | $f(4) \le 45$, $\Delta(H_{45}) = 4$, exact $Z_{G_{45}}(x)$ | `lean/ZF4/{Basic,Core11,Witness45}.lean` (`lake build`), `search/witness.py`, `audit/check45.py` |
 | Small components ($2 \le k \le 12$, $748{,}584$ profiles) | `components/catalog.cpp`, `proof/small.py`, `components/local.py`, `audit/enumerate.cpp`, `audit/check_layers.py` |
-| Large components ($k \ge 14$) cycle-rank DP (Route 1) | `proof/branches.cpp` (`--through-51`) |
-| Order $k = 13$ scan (Route 1) | `components/catalog.cpp` compiled with `-DZF_SCAN`, invoked via `reproduce.py` or `components/scan.py` |
-| Narrow window at $k \in \{14, 15\}$ ($46 \le n \le 51$ and $n = 45$ classification) | `components/focus.cpp` (Route 1), cross-checked by `audit/bipartite.cpp`, `audit/bip_check.cpp`, `audit/bip_samples.py`, and `search/extension.cpp` |
+| Large components ($k \ge 14$) cycle-rank DP (Route 1, extremal threshold $\mu_{45} = 5$) | `proof/branches.cpp` (`--through-51`) |
+| Order-$14$ analytic exclusion & $n \le 45, \mu = 0$ degree certificate | `audit/degree_audit.cpp` (`--through 45 --json`), [build/degree_audit_45.json](build/degree_audit_45.json), Lemma 5.2 |
+| Order $k = 13$ exclusion ($13 \le n \le 51$ and $n \le 45, \mu = 0$) | `components/catalog.cpp -DZF_SCAN` (`scan 13 51`), Route 2 ($n \le 44$), and `audit/k13_connected.cpp` ($n \le 45, \mu = 0$) |
+| Narrow window at $k \in \{14, 15\}$ ($46 \le n \le 51$ and cross-check for $n = 45$) | `components/focus.cpp` (Route 1), cross-checked by `audit/bipartite.cpp`, `audit/bip_check.cpp`, `audit/bip_samples.py`, and `search/extension.cpp` |
 | Independent minimality $f(4) \ge 45$ (Route 2, no $k = 13$ scan) | `proof/bounds/degree.cpp`, `proof/shadow.cpp`, `proof/inspect.py`, `proof/bounds/extra.py`; cross-checked by `audit/degrees.cpp`, `audit/realize.cpp`, `audit/check_P.cpp` |
-| Classification of all $112$ minimal counterexamples at $n = 45$ | `search/minimal.cpp`, `search/eleven.cpp`, `search/classify.py`, `search/make_table.py` |
+| Classification of all $112$ minimal counterexamples at $n = 45$ | `search/minimal.cpp`, `search/eleven.cpp`, `search/classify.py`, `search/make_table.py`, and independent `audit/classification45.py` |
 | Multi-component dominance DP ($k \le 12$, $8 \le n \le 52$) | `components/frontier.py` |
 | Local verification of prior published constructions | `audit/check_prior.py` |
-| Independent regression tests (including $n = 5, 6, 7$ brute force and failure paths) | `tests/test_*.py` |
+| Independent regression and failure-path tests | `tests/test_*.py` |
+
+See [VERIFICATION.md](VERIFICATION.md) for the complete mathematical-dependency and pruning audit of each step.
 
 ## 3. Data generation order
 
@@ -56,14 +59,24 @@ lake build
 - **Time:** ~7 seconds from scratch.
 - **Success criteria:** Exit code `0`, `Build completed successfully (11 jobs).`, and `#print axioms` output listing only `[propext, Classical.choice, Quot.sound]` for `ZF4.H45_matches_witness45Edges`, `ZF4.witness45_exact_poly`, and `ZF4.exists_non_unimodal_maxDeg4_45`.
 
-### Fast regression test suite
+### Fast regression and failure-path test suite
 
 ```bash
 python -m unittest discover -s tests -v
+python -O -m unittest discover -s tests -v
 ```
 
-- **Time:** ~3 seconds (also tested with `python -O -m unittest discover -s tests -v`).
-- **Success criteria:** Exit code `0`, `Ran 19 tests ... OK`.
+- **Time:** ~9 seconds per run.
+- **Success criteria:** Exit code `0`, `Ran 37 tests ... OK` in both normal and `-O` modes.
+
+### Degree-sequence certificate, connected $k = 13$, and independent $112$-class audit
+
+```bash
+python reproduce.py --degree-audit
+```
+
+- **Time:** ~6 seconds from scratch.
+- **Success criteria:** Exit code `0`, generating `build/degree_audit_45.json`, verifying `k=13` connected pair graphs (`survivors=0`), and confirming `expected=112 duplicates=0 missing=0 extra=0` via `audit/classification45.py`. When `audit/classes2..12.txt` and `build/profiles2..12.txt` are present, run `python audit/classification45.py --main-dir build --alt-dir audit` to also cross-check all $748{,}584$ profiles.
 
 ### Direct Python checks of the witness and prior constructions
 
