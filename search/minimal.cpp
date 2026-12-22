@@ -1,4 +1,10 @@
-// Reuse all degree bounds. Check order 45 against the strict threshold 0.
+// Reuse all degree bounds from proof/branches.cpp, but test order n = 45
+// against the classification threshold mu = 0 (valley depth d(G) > 0) rather
+// than the extremal threshold mu_45 = 5 used in proof/branches.cpp.
+// Under mu = 0, the unique surviving k >= 14 state is (k, p, q) = (14, 25, 25),
+// which is refined to bipartite (7, 7) split (19, 25) / (6, 0) by
+// audit/degree_audit.cpp and excluded analytically by the Opposite-Side Clique Lemma
+// (and cross-checked computationally by components/focus.cpp).
 #define main certificate_main
 #include "../proof/branches.cpp"
 #undef main

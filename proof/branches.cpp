@@ -1,6 +1,15 @@
 /*
  * Global certificate for connected H-components with k >= 14.
- * No precomputed data. C++17. All bounds and loop limits are proved in REPORT.md.
+ * No precomputed data. C++17. All bounds and loop limits are proved in the manuscript.
+ *
+ * Threshold convention (Section 5 of the manuscript):
+ *   d(G) = min(c_2 - c_3, c_4 - c_3) > mu_n, where
+ *     mu_n = 0        for 14 <= n <= 44 (excluding any non-unimodal graph),
+ *     mu_45 = 5       for n = 45        (proving the extremal bound M(45) <= 5),
+ *     mu_n = n - 30   for 46 <= n <= 51 (proving M(n) <= n - 30).
+ * For the complete classification of all minimal counterexamples at n = 45
+ * (valley depth >= 1, i.e., mu = 0), see search/minimal.cpp and audit/degree_audit.cpp.
+ *
  * With --through-51, check that all remaining cases are covered by the
  * separate bipartite and connected-P verifiers for orders 46..51.
  */
