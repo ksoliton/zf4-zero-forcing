@@ -1,4 +1,4 @@
-name: Verify Lean, Tests, and Lightweight Checks
+name: Verify Lean, Tests, and Mathematical Certificates
 
 on:
   push:
@@ -10,7 +10,8 @@ permissions:
   contents: read
 
 jobs:
-  python-and-cpp:
+  level1-tests-and-witness:
+    name: Level 1 - Tests, Witness, and Documentation Checks
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -20,18 +21,30 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Run independent regression tests (standard and -O)
+      - name: Run independent regression and failure-path tests (standard and -O)
         run: |
           python -m unittest discover -s tests -v
           python -O -m unittest discover -s tests -v
 
-      - name: Verify 45-vertex witness and prior constructions
+      - name: Verify 45-vertex witness, 112-class certificate, and prior constructions
         run: |
           python search/witness.py
           python audit/check45.py
           python audit/check_prior.py
           python components/tree.py
           python audit/bip_samples.py
+          python -O audit/classification45.py --json build/minimal45.json --cores build/cores11.txt
+
+  level2-certificates:
+    name: Level 2 - C++20 Mathematical Certificates
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Compile C++20 verification sources with strict warnings
         run: |
@@ -50,16 +63,21 @@ jobs:
             "degrees:audit/degrees.cpp" \
             "realize:audit/realize.cpp" \
             "check_P:audit/check_P.cpp" \
-            "enumerate:audit/enumerate.cpp"
+            "enumerate:audit/enumerate.cpp" \
+            "degree_audit:audit/degree_audit.cpp" \
+            "k13_connected:audit/k13_connected.cpp"
           do
             name="${pair%%:*}"
             src="${pair#*:}"
             g++ -std=c++20 -O2 -Wall -Wextra -Wpedantic "$src" -o "ci_build/$name"
           done
 
-      - name: Run lightweight C++ checks (cycle-rank DP, Route 2 k>=13, small catalog)
+      - name: Run Level 2 certificates (degree_audit, k13_connected, cycle-rank DP, Route 2, small catalog)
         run: |
           cd ci_build
+          ./degree_audit --through 45 --json degree_audit_45.json
+          diff -u --strip-trailing-cr ../build/degree_audit_45.json degree_audit_45.json
+          ./k13_connected --through 45
           ./branches --through-51
           ./minimal
           ./degree > degree.txt
@@ -73,7 +91,8 @@ jobs:
             diff -u --strip-trailing-cr "../components/profiles${k}.txt" "profiles${k}.txt"
           done
 
-  lean:
+  level1-lean:
+    name: Level 1 - Lean 4 Formal Proof
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:

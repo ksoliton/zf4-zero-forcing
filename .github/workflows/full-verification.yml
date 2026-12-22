@@ -11,6 +11,7 @@ on:
         options:
           - cross
           - minimum
+          - degree-audit
           - default
       jobs:
         description: "Number of parallel shards for scan13 and focus14/15"
@@ -22,7 +23,8 @@ permissions:
   contents: read
 
 jobs:
-  full-recompute:
+  level3-full-recompute:
+    name: Level 3 - Full C++20/Python Recomputation
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
@@ -38,14 +40,19 @@ jobs:
             python reproduce.py --cross --jobs "${{ inputs.jobs }}"
           elif [ "${{ inputs.mode }}" = "minimum" ]; then
             python reproduce.py --minimum --jobs "${{ inputs.jobs }}"
+          elif [ "${{ inputs.mode }}" = "degree-audit" ]; then
+            python reproduce.py --degree-audit
           else
             python reproduce.py --jobs "${{ inputs.jobs }}"
           fi
 
-      - name: Run independent regression tests
-        run: python -m unittest discover -s tests -v
+      - name: Run independent regression and failure-path tests (standard and -O)
+        run: |
+          python -m unittest discover -s tests -v
+          python -O -m unittest discover -s tests -v
 
-  lean:
+  level3-lean:
+    name: Level 3 - Clean Lean 4 Verification
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -56,8 +63,15 @@ jobs:
           curl -sSf https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh | sh -s -- -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
 
-      - name: Build Lean 4 proof from scratch
+      - name: Build Lean 4 proof from scratch and verify axioms
         working-directory: lean
         run: |
           lake clean
-          lake build
+          lake build 2>&1 | tee lean_build.log
+          grep -F "'ZF4.H45_matches_witness45Edges' depends on axioms: [propext, Classical.choice, Quot.sound]" lean_build.log
+          grep -F "'ZF4.witness45_exact_poly' depends on axioms: [propext, Classical.choice, Quot.sound]" lean_build.log
+          grep -F "'ZF4.exists_non_unimodal_maxDeg4_45' depends on axioms: [propext, Classical.choice, Quot.sound]" lean_build.log
+          if grep -E "sorryAx|Lean\.ofReduceBool" lean_build.log; then
+            echo "Unexpected non-standard axiom detected"
+            exit 1
+          fi
