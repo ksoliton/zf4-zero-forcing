@@ -79,9 +79,10 @@ On the positive side, Kishore~\cite[Theorem~1]{Kishore2026} proved that $Z_G(x)$
 \]
 and set
 \[
-  f(4) := \min\bigl\{ |V(G)| : \Delta(\comp{G}) = 4 \text{ and } Z_G(x) \text{ is not unimodal} \bigr\},
-  \qquad
-  M(n) := \max_{\substack{|V(H)| = n \\ \Delta(H) = 4}} d(\comp{H}) \quad (n \ge 5).
+  \begin{aligned}
+    f(4) &:= \min\bigl\{ |V(G)| : \Delta(\comp{G}) = 4 \text{ and } Z_G(x) \text{ is not unimodal} \bigr\},\\
+    M(n) &:= \max_{\substack{|V(H)| = n \\ \Delta(H) = 4}} d(\comp{H}) \quad (n \ge 5).
+  \end{aligned}
 \]
 By Proposition~\ref{prop:valley} below, when $\Delta(H) = 4$, $Z_G(x)$ is non-unimodal if and only if $c_2 > c_3 < c_4$, i.e., $d(G) > 0$; thus $M(n) > 0$ characterizes the existence of a counterexample of order $n$. Given a nonnegative integer threshold $\mu$, we study graphs satisfying $d(G) > \mu$.
 
@@ -232,7 +233,7 @@ Let $\Delta(H) \le 4$ and $G = \comp{H}$.
 \begin{proof}
 (i) Reflexivity and symmetry are immediate. If $x, y, z$ are distinct with $x \sim y$ and $y \sim z$, then $x, y, z$ have identical adjacencies outside $\{x, y, z\}$, and $xy \in E(H) \iff xz \in E(H) \iff yz \in E(H)$, giving $x \sim z$. A pair $\{x, y\}$ of non-isolated vertices of $G$ admits a first force iff some $u \notin \{x, y\}$ distinguishes $x$ from $y$, i.e., iff $x, y$ are not twins; once one vertex is forced, the other has a neighbor in $G$ and is forced next.
 
-(ii) By Lemma~\ref{lem:basic}(ii) and Proposition~\ref{prop:c5c4}, the coefficient sequence has the form $(1, c_1, c_2, c_3, c_4, c_5, 0, \dots, 0)$ with $c_4 \ge c_5 \ge 0$. If $c_3 = 0$, then $c_4 = c_5 = 0$ by Lemma~\ref{lem:basic}(iii); whether $c_1 = 0$ (so $c_2 = 0$) or $c_1 \ge 1$ (so $c_0 \le c_1$), the sequence is unimodal. If $c_3 > 0$, the $a = c_1$ non-isolated vertices of $G$ partition into at least three twin classes (no successful $3$-set contains a twin pair). Minimizing cross-class pairs over partitions of $a$ into at least three parts yields sizes $a-2, 1, 1$, so $c_2 \ge 2a - 3 \ge a = c_1 \ge 1 = c_0$. Thus $c_0 \le c_1 \le c_2$ and $c_4 \ge c_5 \ge 0$, so non-unimodality holds iff $c_2 > c_3 < c_4$.
+(ii) By Lemma~\ref{lem:basic}(ii) and Proposition~\ref{prop:c5c4}, the coefficient sequence has the form $(1,\allowbreak c_1,\allowbreak c_2,\allowbreak c_3,\allowbreak c_4,\allowbreak c_5,\allowbreak 0,\allowbreak \dots,\allowbreak 0)$ with $c_4 \ge c_5 \ge 0$. If $c_3 = 0$, then $c_4 = c_5 = 0$ by Lemma~\ref{lem:basic}(iii); whether $c_1 = 0$ (so $c_2 = 0$) or $c_1 \ge 1$ (so $c_0 \le c_1$), the sequence is unimodal. If $c_3 > 0$, the $a = c_1$ non-isolated vertices of $G$ partition into at least three twin classes (no successful $3$-set contains a twin pair). Minimizing cross-class pairs over partitions of $a$ into at least three parts yields sizes $a-2, 1, 1$, so $c_2 \ge 2a - 3 \ge a = c_1 \ge 1 = c_0$. Thus $c_0 \le c_1 \le c_2$ and $c_4 \ge c_5 \ge 0$, so non-unimodality holds iff $c_2 > c_3 < c_4$.
 
 (iii) For $n \le 7$, Lemma~\ref{lem:basic}(iii) with $j = 3$ gives $4 c_4 \le (n - 3) c_3 \le 4 c_3$, so $c_4 \le c_3$ and $M(n) \le 0$. For $5 \le n \le 7$, $H = K_5 \sqcup (n - 5) K_1$ has $\Delta(H) = 4$, $c_3 = c_4 = 0$, and $c_2 \ge 0$, giving $M(n) = 0$.
 \end{proof}
@@ -339,10 +340,11 @@ with valley depth $\min(979 - 974,\, 989 - 974) = 5$, whence $f(4) \le 45$. For 
 \subsection{Lean~4 verification}
 
 Theorem~\ref{thm:lean} is formalized in \texttt{lean/ZF4/} without external packages and compiles from scratch in under $8$ seconds on Lean~4.37.1:
-\begin{itemize}
+\begin{itemize}[before=\raggedright]
   \item \texttt{ZF4/Basic.lean}: defines \texttt{SimpleGraph}, \texttt{compl}, \texttt{deg}, \texttt{maxDeg}, \texttt{ForceStep}, \texttt{CanForce}, \texttt{HasCard}, \texttt{zfPolyCoeff}, and \texttt{Unimodal}, together with downward closure, the bound $|W| > \Delta(H) + 1 \implies \neg\texttt{CanForce}$, and the twin criterion for pairs.
-  \item \texttt{ZF4/Core11.lean}: constructs $D$ via $X \sqcup Y$, characterizes \texttt{CoreReducible} and \texttt{CoreInNbhd}, and computes $(a_3, a_4, a_5) = (158, 139, 42)$ and $(b_2, b_3, b_4) = (24, 25, 8)$ by finite checks on \texttt{Fin 64} and \texttt{Fin 32}.
-  \item \texttt{ZF4/Witness45.lean}: defines $H_{45}$, proves edge-for-edge agreement with the $42$ edges of \texttt{search/witness45.json} (\texttt{H45\_matches\_witness45Edges}), proves the exterior-splitting characterization of \texttt{CanForce G45}, and establishes \texttt{witness45\_exact\_poly} and \texttt{exists\_non\_unimodal\_maxDeg4\_45}.
+  \item \texttt{ZF4/Core11.lean}: constructs $D$ via $X \sqcup Y$, characterizes \texttt{CoreReducible} and \texttt{CoreInNbhd}, and computes $(a_3, a_4, a_5) = (158, 139, 42)$ and $(b_2, b_3, b_4) = (24, 25, 8)$ by finite checks on \texttt{Fin~64} and \texttt{Fin~32}.
+  \item \texttt{ZF4/Witness45.lean}: defines $H_{45}$, proves edge-for-edge agreement with the $42$ edges of \texttt{search/witness45.json} (\texttt{H45\_matches\_witness45Edges}), proves the exterior-splitting characterization of \texttt{CanForce G45}, and establishes\newline
+    \texttt{witness45\_exact\_poly} and \texttt{exists\_non\_unimodal\_maxDeg4\_45}.
 \end{itemize}
 Independent forward enumeration of all $\binom{45}{j}$ subsets for $j \le 5$ (including $1{,}221{,}759$ sets of size $5$) in \texttt{audit/check45.py} and backward layer generation in \texttt{search/witness.py} produce the same coefficients.
 
@@ -453,6 +455,7 @@ Fix $e \in E(P)$ with centers $u_1, \dots, u_{\lambda_e} \in V(C)$ ($1 \le \lamb
 Evaluating all cases $b_e \in \{0, 1, 2, 3\}$ for general $\lambda_e \le 3$ and for $\lambda_e = 1$ yields:
 \begin{center}
 \small
+\setlength{\tabcolsep}{3.25pt}
 \begin{tabular}{@{}cccccc@{}}
 \toprule
 $b_e$ & Upper bound on $q_e$ ($\lambda_e \le 3$) & $\dfrac{b_e}{2}$ & Lower bound on $2 - \dfrac{q_e}{3}$ & Upper bound on $q_e$ ($\lambda_e = 1$) & $\dfrac{b_e + 1}{2}$ \\
@@ -494,11 +497,13 @@ Summing over all $4$-subsets $W \subseteq V(H)$ gives $\sum_W \mathbf{1}_{a_W > 
 The ratio $3q \le 4p$ is sharp on the $14$-vertex $4$-regular bipartite graph on $\Z/7 \sqcup \Z/7$ in which left vertex $i$ is adjacent to all right vertices except $i, i+1, i+3$ (the Fano plane non-incidence graph used in~\cite{Destopirow2026}), where $p = 42$ and $q = 56$. Equality in $3q \le 4p$ is characterized in \texttt{proof/bounds/README.md}.
 \end{remark}
 
+\begin{samepage}
 If a connected component of $P$ has $u$ triples from $Q$ and at most $m'$ edges capable of supporting $q_e > 0$, convexity of $x \mapsto \binom{x}{2}$ yields
 \[
   \sum \binom{q_e}{2} \ge L(3u, m') := m' \binom{\lfloor 3u/m' \rfloor}{2} + (3u \bmod m') \lfloor 3u/m' \rfloor \qquad (u > 0),
 \]
 with $L(0, m') := 0$.
+\end{samepage}
 
 \section{Large Components (\texorpdfstring{$k \ge 14$}{k >= 14}): Cycle-Rank Bounds, Refined Screening, and Analytic Exclusion}
 \label{sec:cycle-rank}
@@ -548,8 +553,8 @@ Because $\binom{d}{2} \le \nu < \binom{z + 1}{2}$, we have $d \le z$ (in particu
   \begin{align*}
     K(\nu) - K(\nu - a) - \binom{a}{2}
     &= \binom{m}{2} - \binom{m - u}{2} + \binom{b}{2} - \binom{b + u}{2}\\
-    &= \frac{(2mu - u^2 - u) - (2bu + u^2 - u)}{2}
-     = u(m - b - u) = (a - b)(z - 1 - a) \ge 0.
+    &= \frac{(2mu - u^2 - u) - (2bu + u^2 - u)}{2}\\
+    &= u(m - b - u) = (a - b)(z - 1 - a) \ge 0.
   \end{align*}
 \end{itemize}
 In both cases, $T(\nu) - T(\nu - a) = a + K(\nu) - K(\nu - a) \ge a + \binom{a}{2} = \binom{a + 1}{2}$. Applying the induction hypothesis to $\Gamma'$ bounds the triangles of $\Gamma$ by $T(\nu - a) + \binom{a + 1}{2} \le T(\nu)$. Small values $\nu = 0, 1, 2$ give $T(\nu) = 0, 1, 2$ directly.
@@ -562,16 +567,18 @@ In this section, the threshold $\mu$ in~\eqref{eq:pos-comp} is chosen to exclude
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}llrl@{}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}llr>{\raggedright\arraybackslash}X@{}}
 \toprule
 Objective & Orders & Threshold $\mu$ & Program(s) \\
 \midrule
 Exclude counterexamples ($f(4) \ge 45$) & $14 \le n \le 44$ & $0$ & \texttt{proof/branches.cpp} \\
 Prove extremal bound $M(45) \le 5$ & $n = 45$ & $5$ & \texttt{proof/branches.cpp} \\
-Classify all minimal counterexamples & $n = 45$ & $0$ & \texttt{search/minimal.cpp}, \texttt{audit/degree\_audit.cpp} \\
+Classify all minimal counterexamples & $n = 45$ & $0$ & \texttt{search/minimal.cpp},\newline\texttt{audit/degree\_audit.cpp} \\
 Prove extremal bounds $M(n) \le n - 30$ & $46 \le n \le 51$ & $n - 30$ & \texttt{proof/branches.cpp --through-51} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{Valley-depth thresholds $\mu$ (testing $d(G) > \mu$) used across the proof.}
 \label{tab:thresholds}
 \end{table}
@@ -617,9 +624,9 @@ Surviving states $(k,p,q)$ & $0$ & $1$ & $3$ & $6$ & $9$ & $15$ & $22$ \\
 \label{tab:branches}
 \end{table}
 
-\subsection{Opposite-side clique bound and analytic exclusion of the order-$14$ candidate}
+\subsection{Opposite-side clique bound\texorpdfstring{\newline}{ }and analytic exclusion of the order-\texorpdfstring{$14$}{14} candidate}
 
-When $n = 45$ is re-evaluated with the classification threshold $\mu = 0$, \texttt{search/minimal.cpp} leaves only $(k, p, q) = (14, 25, 25)$. An independent frequency-based degree-sequence sieve incorporating~\eqref{eq:edge-support}--\eqref{eq:contraction} (\texttt{audit/degree\_audit.cpp --through 45}, certificate in \texttt{build/degree\_audit\_45.json}) enumerates $7{,}296$ branch states and leaves $31$ deduplicated combinations across $13 \le k \le n \le 45$ ($\mu = 0$): exactly one has $k \ge 14$, namely the bipartite split $|X| = |Y| = 7$ with $(p_X, q_X) = (19, 25)$ and $(p_Y, q_Y) = (6, 0)$ (up to swapping the two sides), while the other $30$ have $k = 13$ ($17$ bipartite, $13$ single-branch connected $P$). The following lemma rules out this order-$14$ candidate and all $17$ bipartite order-$13$ combinations analytically.
+When $n = 45$ is re-evaluated with the classification threshold $\mu = 0$, \texttt{\small search/minimal.cpp} leaves only $(k, p, q) = (14, 25, 25)$. An independent frequency-based degree-sequence sieve incorporating~\eqref{eq:edge-support}--\eqref{eq:contraction} (\texttt{\small audit/degree\_audit.cpp --through 45}, certificate in \texttt{\small build/degree\_audit\_\allowbreak{}45.json}) enumerates $7{,}296$ branch states and leaves $31$ deduplicated combinations across $13 \le k \le n \le 45$ ($\mu = 0$): exactly one has $k \ge 14$, namely the bipartite split $|X| = |Y| = 7$ with $(p_X, q_X) = (19, 25)$ and $(p_Y, q_Y) = (6, 0)$ (up to swapping the two sides), while the other $30$ have $k = 13$ ($17$ bipartite, $13$ single-branch connected $P$). The following lemma rules out this order-$14$ candidate and all $17$ bipartite order-$13$ combinations analytically.
 
 \begin{lemma}[Opposite-side clique bound for small bipartition parts]
 \label{lem:bip-clique}
@@ -632,11 +639,13 @@ Let $C$ be a bipartite graph with $\Delta(C) \le 4$ and bipartition $X \cup Y$. 
 \end{lemma}
 
 \begin{proof}
+\begin{samepage}
 (i) Partition $Y = Y_4 \cup Y_{\le 3}$ into vertices of degree $4$ and degree at most $3$. Then $|Y_4| \ge t$ and $|Y_{\le 3}| = |Y| - |Y_4| \le |Y| - t$. Every member of $Q_X$ lies in $N_C(y)$ for some $y \in Y$. The $t$ distinct $4$-element neighborhoods among $Y_4$ contain at most $t \binom{4}{3} = 4t$ triples in total (duplicate neighborhoods contribute no new triples), while each $y \in Y_{\le 3}$ contributes at most $\binom{3}{3} = 1$ triple. Hence
 \[
   q_X \le 4t + |Y_{\le 3}| \le 4t + (|Y| - t) = 3t + |Y|,
 \]
 giving $t \ge t_0$.
+\end{samepage}
 
 (ii) Choose one representative vertex in $Y_4$ for each of the $t$ distinct $4$-element neighborhoods, forming $R \subseteq Y_4$ with $|R| = t$. Any two distinct $u, v \in R$ are nonadjacent in $C$ and have $N_C(u) \neq N_C(v)$, so any $x_1 \in N_C(u) \setminus N_C(v)$ forces $v$ in $\comp{C}$; thus $\{u, v\}$ is a non-twin reducible pair. When $|X| \le 7$, we have $|N_C(u) \cap N_C(v)| \ge 4 + 4 - |X| \ge 1$, so $u$ and $v$ share a neighbor in $X$ and therefore form an edge of $P_Y$. Hence $R$ induces $K_t$ in $P_Y$, yielding $p_Y \ge \binom{t}{2} \ge \binom{t_0}{2}$.
 
@@ -652,7 +661,7 @@ Let $C$ be a bipartite graph with $\Delta(C) \le 4$ and bipartition $X \cup Y$ s
 Lemma~\ref{lem:bip-clique}(i)--(ii) yields $t_0 = \lceil (25 - 7)/3 \rceil = 6$ and hence $p_Y \ge \binom{6}{2} = 15$, contradicting $p_Y = 6$. Since \texttt{audit/degree\_audit.cpp --through 45} leaves no other $k \ge 14$ combination, the claim follows.
 \end{proof}
 
-\section{Finite Component Enumeration and Proof of the Main Theorem}
+\section{Finite Component Enumeration\texorpdfstring{\newline}{ }and Proof of the Main Theorem}
 \label{sec:enum}
 
 \subsection{Connected-graph generator}
@@ -663,7 +672,7 @@ The program \texttt{components/catalog.cpp} enumerates connected simple graphs $
   \item Before processing vertex $i$, rows $< i$ are fixed and every discovered vertex has an assigned final degree. Row $i$ selects edges to already-discovered vertices $> i$ and assigns newly discovered neighbors consecutively in non-increasing order of final degree.
   \item Among pending vertices sharing the same final degree and identical adjacency to rows $< i$, labels are freely permutable without disturbing any earlier row or canonical constraint, so choosing any number of neighbors from such a block requires only selecting a prefix.
 \end{enumerate}
-Inductive relabeling of any connected target graph $C$ shows that at least one branch reaches an isomorphic copy of $C$. For each graph, the bitset counter computes $(k, \Delta(C), \tau_C, a_3(C), a_4(C), p_C, q_C)$ directly from the first-step forcing rules.
+Inductive relabeling of any connected target graph $C$ shows that at least one branch reaches an isomorphic copy of $C$. For each graph, the bitset counter computes $(k,\allowbreak \Delta(C),\allowbreak \tau_C,\allowbreak a_3(C),\allowbreak a_4(C),\allowbreak p_C,\allowbreak q_C)$ directly from the first-step forcing rules.
 
 \subsection{Enumeration for \texorpdfstring{$2 \le k \le 12$}{2 <= k <= 12}}
 
@@ -672,6 +681,7 @@ For $2 \le k \le 12$, \texttt{catalog} produces $748{,}584$ distinct profiles wi
 \begin{table}[ht]
 \centering
 \small
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}rrrrr@{}}
 \toprule
 $k$ & Generated records & Unlabeled connected graphs & Distinct profiles & $\min_{8\le n\le 44,\, B_C>A_C} \bigl(A_C - \binom{n}{2}\bigr)$ \\
@@ -724,7 +734,7 @@ $\max_{B_C > A_C} U_C(n)$ & $5$ & $16$ & $17$ & $18$ & $19$ & $20$ & $21$ \\
 \[
   p_C \le \max\left\{\left\lfloor \frac{3\binom{13}{2} - 1}{8} \right\rfloor,\; \left\lfloor \frac{3\binom{51}{2} - 1}{122} \right\rfloor\right\} = 31.
 \]
-Running \texttt{catalog} in \texttt{ZF\_SCAN} mode across $8$ shards (\texttt{build/scan13.log}) inspects all $828{,}694{,}757$ records: $32{,}958{,}042$ satisfy $p_C \le 31$, $12{,}472{,}280$ pass the endpoint screen, and $0$ satisfy both $B_C > A_C$ and $A_C < \binom{n}{2}$ for any $13 \le n \le 51$. Sharding invariance across $1, 2, 3, 4, 5, 7, 8$ shards was verified directly at $k = 11$ and $k = 12$.
+Running \texttt{\small catalog} in \texttt{\small ZF\_SCAN} mode across $8$ shards (\texttt{\small build/scan13.log}) inspects all $828{,}694{,}757$ records: $32{,}958{,}042$ satisfy $p_C \le 31$, $12{,}472{,}280$ pass the endpoint screen, and $0$ satisfy both $B_C > A_C$ and $A_C < \binom{n}{2}$ for any $13 \le n \le 51$. Sharding invariance across $1,\allowbreak 2,\allowbreak 3,\allowbreak 4,\allowbreak 5,\allowbreak 7,\allowbreak 8$ shards was verified directly at $k = 11$ and $k = 12$.
 
 \medskip
 \noindent\textbf{Narrow window at $k \in \{14, 15\}$.} To rule out~\eqref{eq:narrow} for $46 \le n \le 51$ (and as a separate computational cross-check of Corollary~\ref{cor:k14-excl} at $n = 45$), \texttt{components/focus.cpp} checks $25 \le p_C \le 28$ and $q_C \ge \max(25, p_C - 1)$ with $\Delta(C) = 4$ (as $\Delta(C) \le 3 \implies q_C \le k < 25$), pruning at odd rows $5 \le i \le k - 3$ via $\sum_v \binom{d'_v}{3} < 25$ and a certified lower bound on $p_C$ exceeding $28$. Across $8$ shards, \texttt{focus} visits $4{,}669{,}955$ terminal graphs at $k = 14$ and $35{,}093{,}942$ at $k = 15$, finding $0$ qualifying graphs in both cases (validated at $k = 12$: $1{,}248$ hits across $50$ profiles matching the unpruned catalog).
@@ -755,7 +765,8 @@ As a second computational approach to $f(4) \ge 45$ that uses neither the cycle-
 \subsection{Pair-graph check at \texorpdfstring{$n \le 45$}{n <= 45} (\texorpdfstring{$\mu = 0$}{mu = 0}) and checks for \texorpdfstring{$46 \le n \le 51$}{46 <= n <= 51}}
 
 \begin{itemize}
-  \item \emph{Order-$13$ and order-$\ge 14$ pair-graph verification at $n \le 45, \mu = 0$ (\texttt{reproduce.py --degree-audit}).} The sieve \texttt{audit/degree\_audit.cpp --through 45} leaves $31$ deduplicated combinations: $1$ at $k = 14$ and $17$ bipartite at $k = 13$—all $18$ ruled out analytically by Lemma~\ref{lem:bip-clique} (including $|X| = 8, |Y| = 5, q_X = 20, p_Y = 7$, which requires $p_Y \ge \binom{5}{2} - \lfloor 5/2 \rfloor = 8 > 7$)—plus $13$ single-branch (connected $P$) combinations at $k = 13$. The standalone verifier \texttt{audit/k13\_connected.cpp --through 45} tests $234{,}467$ degree sequences, realizes all $645$ feasible sequences into $57{,}059$ connected pair graphs ($129$ passing vertex-capacity screening), and rules out every graph via the triangle-support bound $B_C \le Y + (n - |S|)q$. Thus $k \ge 13$ at $n = 45, \mu = 0$ is also excluded without invoking \texttt{components/catalog.cpp} or \texttt{focus14}.
+  \item \emph{Order-$13$ and order-$\ge 14$ pair-graph verification at $n \le 45, \mu = 0$\newline
+    (\texttt{reproduce.py --degree-audit}).} The sieve \texttt{audit/degree\_audit.cpp --through 45} leaves $31$ deduplicated combinations: $1$ at $k = 14$ and $17$ bipartite at $k = 13$—all $18$ ruled out analytically by Lemma~\ref{lem:bip-clique} (including $|X| = 8, |Y| = 5, q_X = 20, p_Y = 7$, which requires $p_Y \ge \binom{5}{2} - \lfloor 5/2 \rfloor = 8 > 7$)—plus $13$ single-branch (connected $P$) combinations at $k = 13$. The standalone verifier \texttt{audit/k13\_connected.cpp --through 45} tests $234{,}467$ degree sequences, realizes all $645$ feasible sequences into $57{,}059$ connected pair graphs ($129$ passing vertex-capacity screening), and rules out every graph via the triangle-support bound $B_C \le Y + (n - |S|)q$. Thus $k \ge 13$ at $n = 45, \mu = 0$ is also excluded without invoking \texttt{components/catalog.cpp} or \texttt{focus14}.
   \item \emph{Bipartite $C$ at $46 \le n \le 51$ (\texttt{audit/bipartite.cpp}, \texttt{audit/bip\_check.cpp}).} Enumerating reduced $0$--$1$ biadjacency matrices shows that for $p = 25, 26, 27, 28$, the maximum attainable $q$ is $20, 23, 23, 26$ at $k = 14$ and $17, 20, 23, 23$ at $k = 15$, all below $\max(25, p - 1)$.
   \item \emph{Non-bipartite $C$ at $46 \le n \le 51$ (\texttt{search/extension.cpp}).} Threshold-set edge bounds filter to $1{,}977$ degree sequences, and connected pair-graph realization leaves $0$ qualifying graphs.
   \item \emph{Multi-component dominance DP (\texttt{components/frontier.py}).} Independently computes exact maxima over all graphs whose components have order at most $12$ for $8 \le n \le 52$, agreeing with Theorem~\ref{thm:main}.
@@ -773,7 +784,7 @@ At $n = 45$ with the classification threshold $\mu = 0$ ($d(G) > 0$), Corollary~
 \[
   (k, \Delta, \tau, a_3, a_4, p, q) = (11, 4, 0, 158, 139, 24, 25).
 \]
-A unique profile does not by itself imply a unique isomorphism class. Replaying all $5{,}164{,}310$ records at $k = 11$ (\texttt{search/eleven.cpp}) extracts all $36$ generated records with this profile (\texttt{build/cores11.txt}), and both \texttt{search/classify.py} and the separate script \texttt{audit/classification45.py} verify explicit edge-preserving bijections from every one of the $36$ records to the core $D$ of Section~\ref{sec:witness}. Independently, the canonical-labeling table \texttt{audit/classes11.txt} records exactly $1$ unlabeled isomorphism class for this profile. Hence every $45$-vertex counterexample $H$ contains $D$, contributing $A_D = 158 + 34 \cdot 24 = 974$, $B_D = 139 + 34 \cdot 25 = 989$, $a_5(D) + 34 b_4(D) = 314$, and $\tau_D = 0$.
+A unique profile does not by itself imply a unique isomorphism class. Replaying all $5{,}164{,}310$ records at $k = 11$ (\texttt{search/\allowbreak{}eleven.cpp}) extracts all $36$ generated records with this profile (\texttt{build/\allowbreak{}cores11.txt}), and both \texttt{search/\allowbreak{}classify.py} and the separate script \texttt{audit/\allowbreak{}classification45.py} verify explicit edge-preserving bijections from every one of the $36$ records to the core $D$ of Section~\ref{sec:witness}. Independently, the canonical-labeling table \texttt{audit/\allowbreak{}classes11.txt} records exactly $1$ unlabeled isomorphism class for this profile. Hence every $45$-vertex counterexample $H$ contains $D$, contributing $A_D = 158 + 34 \cdot 24 = 974$, $B_D = 139 + 34 \cdot 25 = 989$, $a_5(D) + 34 b_4(D) = 314$, and $\tau_D = 0$.
 
 \medskip
 \noindent\textbf{Step 2: Exterior components.}
@@ -786,6 +797,7 @@ contradicting the remaining budget of at most $15$. Hence every other nontrivial
 \begin{table}[ht]
 \centering
 \small
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
 Component $F$ & $|V(F)|$ & $|E(F)|$ & $\Delta(F)$ & Loss $\ell(F)$ & Excess $\delta(F) = 3\ell(F) - |V(F)|$ & $c_3, c_4, c_5$ contrib. \\
@@ -829,7 +841,7 @@ Define the excess loss $\delta(F) := 3\ell(F) - |V(F)|$ for $F \in \mathcal{I}$ 
 Every $F \in \mathcal{I}$ has $\delta(F) \ge 0$, with equality iff $F \cong P_3$. For isolated vertices, $\delta(0 K_1) = 0$, $\delta(1 K_1) = -1$, $\delta(2 K_1) = 1$, $\delta(3 K_1) = 6$, and $\delta(r K_1) = r(3r - 5)/2 \ge 14 > 11$ for all $r \ge 4$. Three consequences follow immediately:
 \begin{enumerate}[label=(\alph*)]
   \item $E \ge -1$, so $L \ge 11$. Equality $L = 11$ ($E = -1$, valley depth $5$) holds iff $r = 1$ and every nontrivial packing component is $P_3$, proving uniqueness of $H_{45} = D \sqcup 11 P_3 \sqcup K_1$.
-  \item Since $\delta(r K_1) \ge -1$, the non-$P_3$ components have total excess at most $12$; hence $r \in \{0, 1, 2, 3\}$, the last six components of Table~\ref{tab:packing} ($\delta \ge 13$) cannot occur, and only $K_2, K_{2,2}, K_{1,3}, K_3, K_{2,3}, K_{3,3}$ (excesses $1, 2, 5, 6, 7, 12$) can appear.
+  \item Since $\delta(r K_1) \ge -1$, the non-$P_3$ components have total excess at most $12$; hence $r \in \{0, 1, 2, 3\}$, the last six components of Table~\ref{tab:packing} ($\delta \ge 13$) cannot occur, and only $K_2,\allowbreak K_{2,2},\allowbreak K_{1,3},\allowbreak K_3,\allowbreak K_{2,3},\allowbreak K_{3,3}$ (excesses $1, 2, 5, 6, 7, 12$) can appear.
   \item For any choice of $r \in \{0, 1, 2, 3\}$ and multiplicities of those six types with total excess $E \le 11$ and $E \equiv 2 \pmod{3}$, let $V_{\mathrm{non}\text{-}P_3}$ be their total vertex count. Then $34 - V_{\mathrm{non}\text{-}P_3} \equiv 1 + E \equiv 0 \pmod{3}$, and because $|V(F)| \le 2\delta(F)$ for all six types while $r - 2\delta(rK_1) \le 3$ (attained at $r = 1$), we have $V_{\mathrm{non}\text{-}P_3} \le 2E + 3 \le 25 < 34$. Thus $m_{P_3} = (34 - V_{\mathrm{non}\text{-}P_3})/3 \ge 3$ is uniquely determined.
 \end{enumerate}
 Hence for $L \in \{11, 12, 13, 14, 15\}$ ($E = -1, 2, 5, 8, 11$), the class count $N(E)$ is the single-variable coefficient
@@ -843,9 +855,9 @@ where $b_m = [t^m]\prod_{w \in \{1,2,5,6,7,12\}} (1 - t^w)^{-1}$ ($b_m = 0$ for 
 \]
 Therefore
 \begin{align*}
-  N(-1) &= b_0 = 1, &
+  N(-1) &= b_0 = 1,\\
   N(2) &= b_3 + b_2 + b_1 = 2 + 2 + 1 = 5,\\
-  N(5) &= b_6 + b_5 + b_4 = 6 + 4 + 3 = 13, &
+  N(5) &= b_6 + b_5 + b_4 = 6 + 4 + 3 = 13,\\
   N(8) &= b_9 + b_8 + b_7 + b_2 = 12 + 10 + 8 + 2 = 32,\\
   N(11) &= b_{12} + b_{11} + b_{10} + b_5 = 24 + 18 + 15 + 4 = 61,
 \end{align*}
@@ -876,6 +888,7 @@ The complete computational evidence chain is indexed in \texttt{VERIFICATION.md}
 \end{enumerate}
 
 \begin{thebibliography}{10}
+\raggedright
 
 \bibitem{Boyer2018}
 K.~Boyer, B.~Brimkov, S.~English, D.~Ferrero, A.~Keller, R.~Kirsch, M.~Phillips, and C.~Reinhart,
@@ -920,8 +933,8 @@ public research note, GitHub repository \texttt{Destopirow/open-math-notes}, com
 
 \bibitem{TruReturing2026}
 The Omega Institute (trureturing),
-\emph{First log-concavity failure for a subcubic complement},
-\url{https://www.trureturing.org/research/kishore-2026-subcubic-zero-forcing-minimum/} (updated December 16, 2026).
+\emph{First log-concavity failure for a subcubic complement},\newline
+{\small\url{https://www.trureturing.org/research/kishore-2026-subcubic-zero-forcing-minimum/}} (updated December 16, 2026).
 
 \end{thebibliography}
 

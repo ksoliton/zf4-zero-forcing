@@ -26,6 +26,7 @@
 \date{2026 年 12 月 22 日}
 
 \begin{document}
+\renewcommand*{\sectionmark}[1]{\markright{\thesection\quad #1}}
 \maketitle
 
 \begin{abstract}
@@ -111,7 +112,7 @@ Boyer 等~\cite{Boyer2018,Boyer2019} 引入 $Z_G(x)$ 并提出所有图的零强
 
 \begin{theorem}[上界的形式化验证]
 \label{thm:lean}
-$H_{45} = D \sqcup 11 P_3 \sqcup K_1$ 的构造、其与 $42$ 边列表 \texttt{search/witness45.json} 的逐边一致、$\Delta(H_{45}) = 4$、精确多项式
+$H_{45} = D \sqcup 11 P_3 \sqcup K_1$ 的构造、其与 $42$ 边列表 \texttt{search/\allowbreak{}witness45.json} 的逐边一致、$\Delta(H_{45}) = 4$、精确多项式
 \[
   Z_{G_{45}}(x) = x^{45} + 45x^{44} + 979x^{43} + 974x^{42} + 989x^{41} + 314x^{40}
 \]
@@ -311,10 +312,11 @@ $Y$ & $4$ & $2$ & $3$ & $0$ & $0$ \\
 \subsection{Lean~4 形式化验证}
 
 定理~\ref{thm:lean} 在 \texttt{lean/ZF4/} 中无外部依赖地实现，Lean~4.37.1 全量编译耗时约 $8$ 秒：
-\begin{itemize}
+\begin{itemize}[before=\raggedright]
   \item \texttt{ZF4/Basic.lean}：定义 \texttt{SimpleGraph}、\texttt{compl}、\texttt{deg}、\texttt{maxDeg}、\texttt{ForceStep}、\texttt{CanForce}、\texttt{HasCard}、\texttt{zfPolyCoeff} 与 \texttt{Unimodal}，证明向下封闭、$|W| > \Delta(H) + 1 \implies \neg\texttt{CanForce}$ 与点对的孪生刻画。
-  \item \texttt{ZF4/Core11.lean}：构造 $D$，刻画 \texttt{CoreReducible} 与 \texttt{CoreInNbhd}，在 \texttt{Fin 64} 与 \texttt{Fin 32} 上验证 $(a_3,a_4,a_5) = (158,139,42)$ 与 $(b_2,b_3,b_4) = (24,25,8)$。
-  \item \texttt{ZF4/Witness45.lean}：构造 $H_{45}$，逐边证明与 \texttt{search/witness45.json} 的 $42$ 条边一致（\texttt{H45\_matches\_witness45Edges}），推出 \texttt{witness45\_exact\_poly} 与 \texttt{exists\_non\_unimodal\_maxDeg4\_45}。
+  \item \texttt{ZF4/Core11.lean}：构造 $D$，刻画 \texttt{CoreReducible} 与 \texttt{CoreInNbhd}，在 \texttt{Fin~64} 与 \texttt{Fin~32} 上验证 $(a_3,a_4,a_5) = (158,139,42)$ 与 $(b_2,b_3,b_4) = (24,25,8)$。
+  \item \texttt{ZF4/Witness45.lean}：构造 $H_{45}$，逐边证明与 \texttt{search/witness45.json} 的 $42$ 条边一致（\texttt{H45\_matches\_witness45Edges}），推出\newline
+    \texttt{witness45\_exact\_poly} 与 \texttt{exists\_non\_unimodal\_maxDeg4\_45}。
 \end{itemize}
 此外，正向穷尽全部 $\binom{45}{j}$（$j \le 5$，含 $1{,}221{,}759$ 个五元集）的 \texttt{audit/check45.py} 与逆向生成的 \texttt{search/witness.py} 给出相同系数。
 
@@ -520,8 +522,8 @@ $\Z/7 \sqcup \Z/7$ 上的 $14$ 阶 $4$-正则 Fano 平面非关联二部图（�
   \begin{align*}
     K(\nu) - K(\nu - a) - \binom{a}{2}
     &= \binom{m}{2} - \binom{m - u}{2} + \binom{b}{2} - \binom{b + u}{2}\\
-    &= \frac{(2mu - u^2 - u) - (2bu + u^2 - u)}{2}
-     = u(m - b - u) = (a - b)(z - 1 - a) \ge 0.
+    &= \frac{(2mu - u^2 - u) - (2bu + u^2 - u)}{2}\\
+    &= u(m - b - u) = (a - b)(z - 1 - a) \ge 0.
   \end{align*}
 \end{itemize}
 两种情形均给出 $T(\nu) - T(\nu - a) = a + K(\nu) - K(\nu - a) \ge a + \binom{a}{2} = \binom{a + 1}{2}$。对 $\Gamma'$ 应用归纳假设即得 $\Gamma$ 的三角形数不超过 $T(\nu - a) + \binom{a + 1}{2} \le T(\nu)$。特别地，$\nu = 0, 1, 2$ 时 $T(\nu) = 0, 1, 2$，均自动成立。
@@ -534,16 +536,18 @@ $\Z/7 \sqcup \Z/7$ 上的 $14$ 阶 $4$-正则 Fano 平面非关联二部图（�
 \begin{table}[ht]
 \centering
 \small
-\begin{tabular}{@{}llrl@{}}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.12}
+\begin{tabularx}{\linewidth}{@{}llr>{\raggedright\arraybackslash}X@{}}
 \toprule
 研究目标 & 阶数范围 & 阈值 $\mu$ & 对应程序 \\
 \midrule
 排除最小反例（$f(4) \ge 45$） & $14 \le n \le 44$ & $0$ & \texttt{proof/branches.cpp} \\
 证明 $45$ 阶最大谷深（$M(45) \le 5$） & $n = 45$ & $5$ & \texttt{proof/branches.cpp} \\
-完整分类 $45$ 阶最小反例 & $n = 45$ & $0$ & \texttt{search/minimal.cpp}、\texttt{audit/degree\_audit.cpp} \\
+完整分类 $45$ 阶最小反例 & $n = 45$ & $0$ & \texttt{search/minimal.cpp}、\newline\texttt{audit/degree\_audit.cpp} \\
 证明 $46\text{--}51$ 阶最大谷深 & $46 \le n \le 51$ & $n - 30$ & \texttt{proof/branches.cpp --through-51} \\
 \bottomrule
-\end{tabular}
+\end{tabularx}
 \caption{各研究目标采用的谷深阈值 $\mu$（测试条件 $d(G) > \mu$）。}
 \label{tab:thresholds}
 \end{table}
@@ -574,7 +578,7 @@ $\Z/7 \sqcup \Z/7$ 上的 $14$ 阶 $4$-正则 Fano 平面非关联二部图（�
   k \in \{14, 15\},\quad 25 \le p \le 28,\quad \max(25, p - 1) \le q \le 30,\quad A_* \ge 1000.
 \end{equation}
 
-\subsection{二部图对侧团下界与 $14$ 阶剩余候选的解析排除}
+\subsection{二部图对侧团下界与 \texorpdfstring{$14$}{14} 阶剩余候选的解析排除}
 
 在 $n = 45$ 取分类阈值 $\mu = 0$ 时，\texttt{search/minimal.cpp} 仅余 $(k, p, q) = (14, 25, 25)$。加入边支撑层界~\eqref{eq:edge-support}--\eqref{eq:contraction} 的独立度频数筛选程序 \texttt{audit/degree\_audit.cpp --through 45}（$7{,}296$ 个单支状态，证书见 \texttt{build/degree\_audit\_45.json}）在 $13 \le k \le n \le 45, \mu = 0$ 处共输出 $31$ 组去重组合：其中 $k \ge 14$ 仅余唯一一组，为 $n = 45, k = 14, p = q = 25$ 的二部双支拆分 $|X| = |Y| = 7$、$(p_X, q_X) = (19, 25)$、$(p_Y, q_Y) = (6, 0)$（互换左右两侧等价）；其余 $30$ 组均在 $k = 13$（$17$ 组二部双支、$13$ 组单支连通 $P$）。下面的结构引理可直接解析排除该 $14$ 阶候选以及上述全部 $17$ 组 $13$ 阶二部组合。
 
@@ -615,11 +619,12 @@ $\Z/7 \sqcup \Z/7$ 上的 $14$ 阶 $4$-正则 Fano 平面非关联二部图（�
 \texttt{components/catalog.cpp} 采用 BFS 发现顺序标号、最大度字典序极大根签名与等价后续点前缀破对称覆盖全部 $\Delta(C) \le 4$ 连通图（允许同构重复）。
 
 \begin{enumerate}
-  \item \textbf{$2 \le k \le 12$ 枚举：}共得 $748{,}584$ 个统计型，与独立增点规范标号实现 \texttt{audit/enumerate.cpp} 的无标号图数（共 $7{,}643{,}971$ 个）及统计型集合逐项一致（表~\ref{tab:small}）。\texttt{proof/small.py} 表明：对 $8 \le n \le 44$ 所有正贡献分量满足 $A_C \ge \binom{n}{2} + 4$；记
+  \item \textbf{$2 \le k \le 12$ 枚举：}共得 $748{,}584$ 个统计型，与独立增点规范标号实现 {\small\texttt{audit/enumerate.cpp}} 的无标号图数（共 $7{,}643{,}971$ 个）及统计型集合逐项一致（表~\ref{tab:small}）。\texttt{proof/small.py} 表明：对 $8 \le n \le 44$ 所有正贡献分量满足 $A_C \ge \binom{n}{2} + 4$；记
   \[
     U_C(n) := \min\left\{\binom{n}{2} - \tau_C - A_C - \left\lfloor \frac{n - k + 1}{3} \right\rfloor,\; B_C - A_C\right\},
   \]
-  在 $45 \le n \le 51$ 上，$\min_{B_C > A_C} A_C$ 依次为 $974, 998, 1{,}022, 1{,}046, 1{,}070, 1{,}094, 1{,}118$，$\max_{B_C > A_C} U_C(n)$ 依次为 $5, 16, 17, 18, 19, 20, 21$。
+  在 $45 \le n \le 51$ 上，$\min_{B_C > A_C} A_C$ 依次为 $974, 998, 1{,}022, 1{,}046, 1{,}070, 1{,}094, 1{,}118$，\newline
+  $\max_{B_C > A_C} U_C(n)$ 依次为 $5, 16, 17, 18, 19, 20, 21$。
   \item \textbf{$k = 13$ 分片扫描：}对 $13$ 阶分量 $C$，$A_C(n) - \binom{n}{2}$ 关于 $n$ 凹。由~\eqref{eq:coarse} 在 $n = 13$ 得 $3 a_3(C) \ge 8 p_C$，进而 $3 A_C(51) = 3 a_3(C) + 3 \cdot 38 p_C \ge 122 p_C$，故在 $n = 13$ 或 $n = 51$ 处为负要求 $p_C \le \max\{\lfloor(3\binom{13}{2}-1)/8\rfloor, \lfloor(3\binom{51}{2}-1)/122\rfloor\} = 31$。八分片扫描（\texttt{build/scan13.log}）遍历 $828{,}694{,}757$ 条记录（$32{,}958{,}042$ 条满足 $p_C \le 31$，$12{,}472{,}280$ 条通过端点筛查），满足 $B_C > A_C$ 且 $A_C < \binom{n}{2}$ 者为 $0$。在 $k = 11, 12$ 上另对分片数 $1, 2, 3, 4, 5, 7, 8$ 核验了汇总计数与例外集完全不变。
   \item \textbf{$k \in \{14, 15\}$ 窄范围扫描：}\texttt{components/focus.cpp} 针对~\eqref{eq:narrow} 施加 $\sum \binom{d'_v}{3} < 25$ 与三组 $p_C$ 下界大于 $28$ 的剪枝（$k = 12$ 对照测试命中 $1{,}248$ 条、$50$ 个统计型及重数均与未剪枝表一致），到达终态 $4{,}669{,}955$ 条（$k=14$）与 $35{,}093{,}942$ 条（$k=15$），符合条件者均为 $0$。对 $n = 45$ 分类而言，$k = 14$ 扫描现作为推论~\ref{cor:k14-excl} 的独立计算复核；$46 \le n \le 51$ 的极值证明仍依赖 $k \in \{14, 15\}$ 扫描（及第~\ref{sec:cross}~节的交叉核验）。
 \end{enumerate}
@@ -647,21 +652,26 @@ $12$ & $62{,}824{,}516$ & $6{,}800{,}637$ & $527{,}489$ & $115$ \\
 推论~\ref{cor:upper} 给出 $f(4) \le 45$ 与 $M(n)$ 下界，命题~\ref{prop:valley}(iii) 处理 $n \le 7$。反设某 $8 \le n \le 51$ 阶图 $H$（$\Delta(H) = 4$）的谷深超过目标阈值 $\mu_n$（表~\ref{tab:thresholds}），则至少有一个正贡献分量 $C$ 且每个皆满足~\eqref{eq:pos-comp}。第~\ref{sec:cycle-rank}~节与本节排除全部 $k \ge 13$ 分量。对 $k \le 12$：若 $n \le 44$，表~\ref{tab:small} 给出 $A_C > \binom{n}{2}$，矛盾；若 $45 \le n \le 51$，每个正贡献分量皆有 $A_C \ge 974$，因 $2 \cdot 974 > \binom{51}{2}$ 知正贡献分量唯一，谷深至多 $U_C(n) \le \mu_n$，矛盾。
 \end{proof}
 
+\clearpage
 \section{独立最小性路线与交叉核验}
 \label{sec:cross}
 
-\noindent\textbf{路线二（\texttt{python reproduce.py --minimum}，免圈秩 DP 与 $k = 13$ 直接扫描，见 \texttt{proof/bounds/README.md}）：}
-(1) \texttt{proof/bounds/degree.cpp} 在 $13 \le k \le n \le 44$ 筛出 $1{,}923$ 条候选度序列（$k=13,14,15$ 分别 $1{,}429, 468, 26$ 条，更大阶为零），与 \texttt{audit/degrees.cpp} 一致；
-(2) \texttt{proof/shadow.cpp} 实现全部点对图得 $39{,}088$ 条记录（\texttt{proof/fastP.txt}），经 \texttt{audit/realize.cpp}（$38{,}611$ 条）与 \texttt{audit/check\_P.cpp} 确认规范化为相同的 $7{,}215$ 个 $13$ 点类与 $112$ 个 $14$ 点类（无 $15$ 点类）；
-(3) \texttt{proof/inspect.py} 与 \texttt{proof/bounds/extra.py} 以三角形支撑集界 $B_C \le Y + (n-|S|)q$、二部对侧 $K_4$ 容量界与单中心失败四元集扣减排除全部 $39{,}088$ 条，证得对所有 $8 \le n \le 44$ 及所有分量 $C$ 均有 $A_C \ge \min\{\binom{n}{2}, B_C\}$。
+\noindent\textbf{路线二（\texttt{python reproduce.py --minimum}，\newline
+  免圈秩 DP 与 $k = 13$ 直接扫描，见 \texttt{proof/bounds/README.md}）：}\par\nobreak
+\begin{description}[font=\normalfont,leftmargin=2.2em,labelsep=.5em,topsep=.3em,itemsep=.15em,parsep=0pt]
+  \item[(1)] \texttt{proof/bounds/degree.cpp} 在 $13 \le k \le n \le 44$ 筛出 $1{,}923$ 条候选度序列（$k=13,14,15$ 分别 $1{,}429, 468, 26$ 条，更大阶为零），与 \texttt{audit/degrees.cpp} 一致；
+  \item[(2)] \texttt{proof/\allowbreak{}shadow.cpp} 实现全部点对图得 $39{,}088$ 条记录（\texttt{proof/\allowbreak{}fastP.txt}），经 \texttt{audit/\allowbreak{}realize.cpp}（$38{,}611$ 条）与 \texttt{audit/\allowbreak{}check\_P.cpp} 确认规范化为相同的 $7{,}215$ 个 $13$ 点类与 $112$ 个 $14$ 点类（无 $15$ 点类）；
+  \item[(3)] \texttt{proof/\allowbreak{}inspect.py} 与 \texttt{proof/\allowbreak{}bounds/\allowbreak{}extra.py} 以三角形支撑集界 $B_C \le Y + (n-|S|)q$、二部对侧 $K_4$ 容量界与单中心失败四元集扣减排除全部 $39{,}088$ 条，证得对所有 $8 \le n \le 44$ 及所有分量 $C$ 均有 $A_C \ge \min\{\binom{n}{2}, B_C\}$。
+\end{description}
 
 \medskip
-\noindent\textbf{$n \le 45$（$\mu = 0$）时 $k \ge 13$ 的补充点对图路线（\texttt{python reproduce.py --degree-audit}）：}
+\noindent\textbf{$n \le 45$（$\mu = 0$）时 $k \ge 13$ 的补充点对图路线（\texttt{python reproduce.py --degree-audit}）：}\par\nobreak\noindent
 \texttt{audit/degree\_audit.cpp --through 45} 在 $13 \le k \le n \le 45, \mu = 0$ 共保留 $31$ 组去重参数组合。其中唯一的 $k = 14$ 组合与全部 $17$ 组 $k = 13$ 二部组合均由引理~\ref{lem:bip-clique} 解析排除（含 $|X| = 8, |Y| = 5, q_X = 20, p_Y = 7$ 需 $p_Y \ge \binom{5}{2} - \lfloor 5/2 \rfloor = 8 > 7$）。对剩余 $13$ 组 $k = 13$ 单支（连通 $P$）参数，独立程序 \texttt{audit/k13\_connected.cpp --through 45} 检验 $234{,}467$ 条度序列，实现全部 $645$ 条可行序列得 $57{,}059$ 张图（$129$ 张通过逐点容量初筛），经三角形支撑集界检验留存为 $0$。该路线不依赖 \texttt{components/catalog.cpp} 的 $13$ 阶直接扫描即可复核 $n = 45, \mu = 0$ 时 $k \ge 13$ 的排除。
 
 \medskip
-\noindent\textbf{$46 \le n \le 51$ 与小分量支配 DP 复核：}
-对窄范围~\eqref{eq:narrow}，\texttt{audit/bipartite.cpp} 与 \texttt{audit/bip\_check.cpp} 对二分情形枚举 $0$--$1$ 矩阵得 $14, 15$ 阶在 $p=25,\dots,28$ 下的最大 $q$ 为 $(20,23,23,26)$ 与 $(17,20,23,23)$，皆低于 $\max(25, p-1)$；\texttt{search/extension.cpp} 对非二分连通 $P$ 筛至 $1{,}977$ 条度序列，实现后留存为零；\texttt{components/frontier.py} 另以多分量支配 DP 核验分量阶不超过 $12$ 的图类。
+\noindent\textbf{$46 \le n \le 51$ 与小分量支配 DP 复核：}\par\nobreak\noindent
+对窄范围~\eqref{eq:narrow}，\texttt{audit/\allowbreak{}bipartite.cpp} 与 \texttt{audit/\allowbreak{}bip\_check.cpp} 对二分情形枚举 $0$--$1$ 矩阵得 $14, 15$ 阶在 $p=25,\dots,28$ 下的最大 $q$ 为 $(20,23,23,26)$ 与 $(17,20,23,23)$，皆低于 $\max(25, p-1)$；\newline
+\texttt{search/\allowbreak{}extension.cpp} 对非二分连通 $P$ 筛至 $1{,}977$ 条度序列，实现后留存为零；\texttt{components/\allowbreak{}frontier.py} 另以多分量支配 DP 核验分量阶不超过 $12$ 的图类。
 
 \section{\texorpdfstring{$45$}{45} 阶全部 \texorpdfstring{$112$}{112} 个最小反例的分类}
 \label{sec:classification}
@@ -688,9 +698,10 @@ $12$ & $62{,}824{,}516$ & $6{,}800{,}637$ & $527{,}489$ & $115$ \\
 \begin{table}[ht]
 \centering
 \small
+\setlength{\tabcolsep}{4.5pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-分量 $F$ & 顶点数 $|V(F)|$ & 边数 $|E(F)|$ & $\Delta(F)$ & 损失 $\ell(F)$ & 超额 $\delta(F) = 3\ell(F) - |V(F)|$ & 对 $c_3, c_4, c_5$ 贡献 \\
+分量 $F$ & \shortstack[r]{顶点数\\$|V(F)|$} & \shortstack[r]{边数\\$|E(F)|$} & $\Delta(F)$ & \shortstack[r]{损失\\$\ell(F)$} & \shortstack[r]{超额\\$\delta(F) = 3\ell(F) - |V(F)|$} & 对 $c_3, c_4, c_5$ 贡献 \\
 \midrule
 $K_{1,2} \cong P_3$ & $3$ & $2$ & $2$ & $1$ & $0$ & $0$ \\
 $K_2$ & $2$ & $1$ & $1$ & $1$ & $1$ & $0$ \\
@@ -745,25 +756,37 @@ $K_{4,4}$ & $8$ & $16$ & $4$ & $12$ & $28$ & $0$ \\
 \[
   (b_0, b_1, \dots, b_{12}) = (1, 1, 2, 2, 3, 4, 6, 8, 10, 12, 15, 18, 24).
 \]
+\par\begin{samepage}\noindent
 代入得
 \begin{align*}
-  N(-1) &= b_0 = 1, &
+  N(-1) &= b_0 = 1,\\
   N(2) &= b_3 + b_2 + b_1 = 2 + 2 + 1 = 5,\\
-  N(5) &= b_6 + b_5 + b_4 = 6 + 4 + 3 = 13, &
+  N(5) &= b_6 + b_5 + b_4 = 6 + 4 + 3 = 13,\\
   N(8) &= b_9 + b_8 + b_7 + b_2 = 12 + 10 + 8 + 2 = 32,\\
   N(11) &= b_{12} + b_{11} + b_{10} + b_5 = 24 + 18 + 15 + 4 = 61,
 \end{align*}
-合计 $1 + 5 + 13 + 32 + 61 = 112$ 类。主程序 \texttt{search/classify.py} 与独立脚本 \texttt{audit/classification45.py}（含逐分量图同构回溯与 $45$ 阶全图直接逆向零强制校验）对 \texttt{build/minimal45.json} 给出相同结果。
+合计 $1 + 5 + 13 + 32 + 61 = 112$ 类。\par\end{samepage}
+主程序 \texttt{search/\allowbreak{}classify.py} 与独立脚本 \texttt{audit/\allowbreak{}classification45.py}（含逐分量图同构回溯与 $45$ 阶全图直接逆向零强制校验）对 \texttt{build/\allowbreak{}minimal45.json} 给出相同结果。
 \end{proof}
 
 \section{复现方法与开放问题}
 \label{sec:open}
 
-源码、证书与形式化证明见 \url{https://github.com/ksoliton/zf4-zero-forcing}：在 \texttt{lean/} 下运行 \texttt{lake build} 复验定理~\ref{thm:lean}；运行 \texttt{python reproduce.py --degree-audit} 复验度序列证书（\texttt{build/degree\_audit\_45.json}）、$13$ 阶连通点对图与 $112$ 类独立分类；运行 \texttt{python reproduce.py --minimum} 仅走路线二验证 $f(4) = 45$；运行 \texttt{python reproduce.py --cross} 重编并复算全部 C++20/Python 证据；运行 \texttt{python -m unittest discover -s tests} 与 \texttt{python -O -m unittest discover -s tests} 执行回归与失败路径测试。详细证据链见 \texttt{VERIFICATION.md}。
+源码、证书与形式化证明见 \url{https://github.com/ksoliton/zf4-zero-forcing}：
+\begin{itemize}[leftmargin=1.6em,itemsep=.15em,parsep=0pt,before=\raggedright]
+  \item 在 \texttt{lean/} 下运行 \texttt{lake build} 复验定理~\ref{thm:lean}；
+  \item 运行 \texttt{python reproduce.py --degree-audit} 复验度序列证书（\texttt{build/degree\_audit\_45.json}）、$13$ 阶连通点对图与 $112$ 类独立分类；
+  \item 运行 \texttt{python reproduce.py --minimum} 仅走路线二验证 $f(4) = 45$；
+  \item 运行 \texttt{python reproduce.py --cross} 重编并复算全部 C++20/Python 证据；
+  \item 运行 \texttt{python -m unittest discover -s tests} 与 \texttt{python -O -m unittest discover -s tests} 执行回归与失败路径测试。
+\end{itemize}
+详细证据链见 \texttt{VERIFICATION.md}。
 
 三个后续问题：(1) 不限制补图最大度时非单峰零强制多项式的全局最小阶（目前已知 $17$ 阶反例，补图最大度为 $7$~\cite{FlareZ123} 与 $8$~\cite{Kishore2026}）；(2) 更高补图最大度 $d \ge 5$ 时的最小阶 $f(d)$ 及 $n \ge 52$ 时 $M(n)$ 的渐近行为；(3) 将第~\ref{sec:cross}~节的点对图剪枝下探至 $k = 11, 12$，以在 Lean~4 中实现 $f(4) = 45$ 的完整形式化证明。
 
+\clearpage
 \begin{thebibliography}{10}
+\raggedright
 
 \bibitem{Boyer2018}
 K.~Boyer, B.~Brimkov, S.~English, D.~Ferrero, A.~Keller, R.~Kirsch, M.~Phillips, and C.~Reinhart,
@@ -808,8 +831,8 @@ Destopirow 等，
 
 \bibitem{TruReturing2026}
 The Omega Institute (trureturing),
-\emph{First log-concavity failure for a subcubic complement},
-\url{https://www.trureturing.org/research/kishore-2026-subcubic-zero-forcing-minimum/} (2026 年 12 月 16 日更新).
+\emph{First log-concavity failure for a subcubic complement},\newline
+{\small\url{https://www.trureturing.org/research/kishore-2026-subcubic-zero-forcing-minimum/}} (2026 年 12 月 16 日更新).
 
 \end{thebibliography}
 
